@@ -1,62 +1,14 @@
 [
   {
-    "name": "BEIN SPORT 1 (908)",
-    "link": "https://proxy.codenet.lol/live/A9A74EDC2AC55530B4D98B43C56B7908/1.m3u8"
+    "name": "BEIN SPORTS 1 (Arda)",
+    "link": "https://css.d6e3ess6e065r5.help//hls/arda.m3u8"
   },
   {
-    "name": "Bein Sports 1 (Arda S)",
-    "link": "https://css.d6e3eds5e065t5.help//b1/tracks-v1a1/mono.m3u8"
-  },
-  {
-    "name": "Bein Sport 1 (Andro)",
-    "link": "https://warstv.metvmetv07.workers.dev/proxy?url=https://andro.evrenesoglu235.click/checklist/androstreamlivebs11.m3u8"
-  },
-  {
-    "name": "Bein Sports 1 (StreamGo)",
-    "link": "https://proxy.codenet.lol/live/A9A74EDC2AC55530B4D98B43C56B7908/1.m3u8"
-  },
-  {
-    "name": "BEIN SPORTS 1 (Codenet)",
+    "name": "BEIN SPORTS 1 (StreamGo)",
     "link": "https://cdn.codenet.work/streamgo/stremgo123/4864.m3u8"
   },
   {
-    "name": "BEIN SPORT 1 (Css-B1",
-    "link": "https://css.d6e3eds5e065t5.help//hls/b1.m3u8"
-  },
-  {
-    "name": "Bein Sports 1 (Atom Spor)",
-    "link": "https://corestream.siteyaptim.live//beintv/tracks-v1a1/mono.m3u8"
-  },
-  {
-    "name": "BEIN SPORT 1 (BC)",
-    "link": "https://betconnectstreamserver1001.site/601/mono.m3u8"
-  },
-  {
-    "name": "BEIN SPORTS 1(AB)",
-    "link": "https://andro.226503.xyz/checklist/androstreamlivebiraz1.m3u8"
-  },
-  {
-    "name": "GZC SPOR TV",
-    "link": "http://cdn-gzcspor.yayin.com.tr/gzcspor/gzcspor/chunklist_w1535664882.m3u8"
-  },
-  {
-    "name": "A SPOR",
-    "link": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor_720p.m3u8"
-  },
-  {
-    "name": "TRT SPOR",
-    "link": "https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8"
-  },
-  {
-    "name": "HT SPOR",
-    "link": "https://ciner.daioncdn.net/ht-spor/ht-spor_480p.m3u8?ex=0&sid=81xow8h4x6eq&app=d5539841-018b-48b4-80fe-8bac2ffc3d5e&ce=2"
-  },
-  {
-    "name": "HALK TV",
-    "link": "https://halktv-live.daioncdn.net/halktv/halktv.m3u8?app=web"
-  },
-  {
-    "name": "Sözcü Tv",
-    "link": "http://v2.iptvspor.de/live/HL4Rpi3t/pt9LVbRw/b07adce8-da27-419a-803a-bc0bebbbe11c.m3u"
+    "name": "BEIN SPORTS 1 (Batutest)",
+    "link": "https://andro.evrenesoglu235.click/checklist/batutest.m3u8"
   }
 ]
