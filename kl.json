@@ -1,48 +1,78 @@
 {
   "name": "kanal-listesi",
-  "updatedAt": "2026-11-29T10:47:29.775Z",
-  "count": 7,
+  "updatedAt": "2026-11-29T12:20:26.733Z",
+  "count": 12,
   "channels": [
     {
-      "id": "c_mx1psrtsfq4nd",
+      "id": "c_mx1t4h75e5ai0f",
+      "name": "BEIN SPRT 1",
+      "url": "https://proxy.codenet.lol/live/A9A74EDC2AC55530B4D98B43C56B7908/1.m3u8",
+      "group": ""
+    },
+    {
+      "id": "c_mx1t4h759nu50t",
+      "name": "BeIN Sports Haber FHD",
+      "url": "https://tgn.bozztv.com/eshgtv-dvrfl05/gin-beinsportshaber/index.m3u8",
+      "group": "SPOR KANALI"
+    },
+    {
+      "id": "c_mx1t4h75o9ayph",
+      "name": "BeIN Sports FHD 1",
+      "url": "http://hdlocal.de:8080/live/maveniptv.tv/e8yvmG8um2yhhgsjhgdd22/10041.ts",
+      "group": "SPOR KANALI"
+    },
+    {
+      "id": "c_mx1t4h758ln3jr",
+      "name": "BeIN Sports HD 1",
+      "url": "http://hdlocal.de:8080/live/maveniptv.tv/e8yvmG8um2yhhgsjhgdd22/10042.ts",
+      "group": "SPOR KANALI"
+    },
+    {
+      "id": "c_mx1t4h75dnaqhc",
       "name": "BEIN SPORTS 1 (Arda)",
       "url": "https://css.d6e3ess6e065r5.help//hls/arda.m3u8",
       "group": ""
     },
     {
-      "id": "c_mx1psrts42326",
+      "id": "c_mx1t4h75bwogbq",
       "name": "BEIN SPORTS 1 (StreamGo)",
       "url": "https://cdn.codenet.work/streamgo/stremgo123/4864.m3u8",
       "group": ""
     },
     {
-      "id": "c_mx1psrtsxg0be",
+      "id": "c_mx1t4h75n1zagj",
       "name": "BEIN SPORTS 1 (Batutest)",
       "url": "https://andro.evrenesoglu235.click/checklist/batutest.m3u8",
       "group": ""
     },
     {
-      "id": "c_mx1psrttl0rp0",
+      "id": "c_mx1t4h7603xv6z",
       "name": "BEIN SPORTS 1 (Atom Spor)",
       "url": "https://css.d6e3ess6e065r5.help//beyin1/tracks-v1a1/mono.m3u8",
       "group": ""
     },
     {
-      "id": "c_mx1psrtvb0mju",
+      "id": "c_mx1t4h763d5eyd",
       "name": "A SPOR",
       "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor_720p.m3u8",
       "group": ""
     },
     {
-      "id": "c_mx1psrtvnj4mc",
+      "id": "c_mx1t4h76sr1302",
       "name": "TRT SPOR",
       "url": "https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8",
       "group": ""
     },
     {
-      "id": "c_mx1psrtvu6tke",
+      "id": "c_mx1t4h76eolh8c",
       "name": "HT SPOR",
       "url": "https://ciner.daioncdn.net/ht-spor/ht-spor_480p.m3u8?ex=0&sid=81xow8h4x6eq&app=d5539841-018b-48b4-80fe-8bac2ffc3d5e&ce=2",
+      "group": ""
+    },
+    {
+      "id": "c_mx1t4h75ogyong",
+      "name": "KOZA TV",
+      "url": "http://176.65.153.35:6003/play/a019/index.m3u8",
       "group": ""
     }
   ]
