@@ -5,16 +5,11 @@
   "channels": [
     {
       "id": "c_mx1t4h75e5ai0f",
-      "name": "BEIN SPRT 1",
+      "name": "BEIN SPORT 1",
       "url": "https://proxy.codenet.lol/live/A9A74EDC2AC55530B4D98B43C56B7908/1.m3u8",
       "group": ""
     },
-    {
-      "id": "c_mx1t4h759nu50t",
-      "name": "BeIN Sports Haber FHD",
-      "url": "https://tgn.bozztv.com/eshgtv-dvrfl05/gin-beinsportshaber/index.m3u8",
-      "group": "SPOR KANALI"
-    },
+    
     {
       "id": "c_mx1t4h75o9ayph",
       "name": "BeIN Sports FHD 1",
