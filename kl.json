@@ -1,71 +1,70 @@
 {
   "name": "kanal-listesi",
-  "updatedAt": "2026-11-29T12:20:26.733Z",
-  "count": 12,
+  "updatedAt": "2026-12-07T17:36:41.342Z",
+  "count": 11,
   "channels": [
     {
-      "id": "c_mx1t4h75e5ai0f",
-      "name": "BEIN SPORT 1",
+      "id": "c_mxdjy2ebgm6cy",
+      "name": "Bein Sports 1 (Justin Tv)",
+      "url": "https://andro.evrenesoglu257.click/checklist/batutest.m3u8",
+      "group": ""
+    },
+    {
+      "id": "c_mxdjy2ec2ijfk",
+      "name": "Bein Sports 1 (Codenet)",
       "url": "https://proxy.codenet.lol/live/A9A74EDC2AC55530B4D98B43C56B7908/1.m3u8",
       "group": ""
     },
-    
     {
-      "id": "c_mx1t4h75o9ayph",
-      "name": "BeIN Sports FHD 1",
-      "url": "http://hdlocal.de:8080/live/maveniptv.tv/e8yvmG8um2yhhgsjhgdd22/10041.ts",
-      "group": "SPOR KANALI"
-    },
-    {
-      "id": "c_mx1t4h758ln3jr",
-      "name": "BeIN Sports HD 1",
-      "url": "http://hdlocal.de:8080/live/maveniptv.tv/e8yvmG8um2yhhgsjhgdd22/10042.ts",
-      "group": "SPOR KANALI"
-    },
-    {
-      "id": "c_mx1t4h75dnaqhc",
-      "name": "BEIN SPORTS 1 (Arda)",
-      "url": "https://css.d6e3ess6e065r5.help//hls/arda.m3u8",
-      "group": ""
-    },
-    {
-      "id": "c_mx1t4h75bwogbq",
-      "name": "BEIN SPORTS 1 (StreamGo)",
+      "id": "c_mxdjy2ecuo8nv",
+      "name": "Bein Sports 1 (Streamgo)",
       "url": "https://cdn.codenet.work/streamgo/stremgo123/4864.m3u8",
       "group": ""
     },
     {
-      "id": "c_mx1t4h75n1zagj",
-      "name": "BEIN SPORTS 1 (Batutest)",
-      "url": "https://andro.evrenesoglu235.click/checklist/batutest.m3u8",
+      "id": "c_mxdjy2ecolzc4",
+      "name": "Bein Sports 1 (Arda Spor)",
+      "url": "https://ds.s6e1tss9e06100.help//hls/arda.m3u8",
       "group": ""
     },
     {
-      "id": "c_mx1t4h7603xv6z",
-      "name": "BEIN SPORTS 1 (Atom Spor)",
-      "url": "https://css.d6e3ess6e065r5.help//beyin1/tracks-v1a1/mono.m3u8",
+      "id": "c_mxdjy2ecscvig",
+      "name": "Kanal 5",
+      "url": "http://hdlocal.de:8080/live/maveniptv.tv/e8yvmG8um2yhhgsjhgdd22/10041.ts",
       "group": ""
     },
     {
-      "id": "c_mx1t4h763d5eyd",
+      "id": "c_mxdjy2ech13d9",
+      "name": "Kanal 6",
+      "url": "http://hdlocal.de:8080/live/maveniptv.tv/e8yvmG8um2yhhgsjhgdd22/10042.ts",
+      "group": ""
+    },
+    {
+      "id": "c_mxdjy2ecsio9l",
+      "name": "BEIN SPORT 2 (SD)",
+      "url": "https://cdn.codenet.work/streamgo/stremgo123/4865.m3u8",
+      "group": ""
+    },
+    {
+      "id": "c_mxdjy2ecv6cnb",
       "name": "A SPOR",
       "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor_720p.m3u8",
       "group": ""
     },
     {
-      "id": "c_mx1t4h76sr1302",
+      "id": "c_mxdjy2ec18cij",
       "name": "TRT SPOR",
       "url": "https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8",
       "group": ""
     },
     {
-      "id": "c_mx1t4h76eolh8c",
+      "id": "c_mxdjy2eceb5k4",
       "name": "HT SPOR",
       "url": "https://ciner.daioncdn.net/ht-spor/ht-spor_480p.m3u8?ex=0&sid=81xow8h4x6eq&app=d5539841-018b-48b4-80fe-8bac2ffc3d5e&ce=2",
       "group": ""
     },
     {
-      "id": "c_mx1t4h75ogyong",
+      "id": "c_mxdjy2ec0wxys",
       "name": "KOZA TV",
       "url": "http://176.65.153.35:6003/play/a019/index.m3u8",
       "group": ""
