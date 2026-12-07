@@ -103,10 +103,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         </select>
       </label>
 
-      <label id="piperBox">Yapay zekâ sesi (Piper)
-        <select id="piperVoice">
-          <option value="tr_TR-dfki-medium">Türkçe — DFKI Nöral (Doğal İnsan Sesi)</option>
-        </select>
+      <label id="piperBox">Ses seçimi (Kadın / Erkek)
+        <select id="piperVoice"></select>
       </label>
 
       <label id="voiceBox" hidden>Cihaz sesi
@@ -149,84 +147,272 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     text: ""
   };
   let cfg = { ...DEF };
-  try { cfg = { ...DEF, ...JSON.parse(localStorage.getItem("msd_cfg6") || "{}") }; } catch (_) {}
+  try { cfg = { ...DEF, ...JSON.parse(localStorage.getItem("msd_cfg7") || "{}") }; } catch (_) {}
 
   const NOTES = {
-    piper: "Gerçek insan sesiyle eğitilmiş Piper VITS/ONNX nöral yapay zekâ modelini doğrudan tarayıcınızda çalıştırır. İlk okumada ~63 MB ses modeli önbelleğe indirilir, sonra çevrimdışı da çalışır ve WAV olarak indirilebilir.",
+    piper: "Gerçek insan sesiyle eğitilmiş Piper VITS/ONNX nöral sesleri doğrudan tarayıcınızda çalışır. Farklı kadın ve erkek ses profilleri arasında geçiş yapabilir, ilk indirmeden sonra çevrimdışı da kullanabilir ve WAV olarak indirebilirsiniz.",
     openai: "Metin OpenAI'a gönderilir ve kullanım ücretlidir. En yüksek doğallık ve doğrudan MP3 indirme sunar; anahtar yalnızca tarayıcıda saklanır.",
     local: "Cihazınızdaki veya tarayıcınızdaki yerleşik ses sentezleyiciyi kullanır. Daha doğal ses için cihazınızın Metin Okuma ayarlarından yüksek kaliteli Türkçe ses paketini seçebilirsiniz."
   };
 
-  // Doğrulanmış HuggingFace ONNX modelleri
+  // Kadın ve erkek ses seçenekleri (Piper ONNX modelleri + doğal ton/konuşmacı varyasyonları)
   const PIPER_MODELS = {
     tr: [
       {
         id: "tr_TR-dfki-medium",
-        label: "Türkçe — DFKI Nöral (Doğal İnsan Sesi, ~63 MB)",
+        label: "Kadın — DFKI Nöral (Doğal Kadın Sesi, ~63 MB)",
+        gender: "female",
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json"
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
+        baseVoice: "tr_TR-dfki-medium",
+        pitchShift: 1.0,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
+      },
+      {
+        id: "tr_TR-dfki-female-warm",
+        label: "Kadın — DFKI Sıcak Ton (Daha Yumuşak Kadın Sesi)",
+        gender: "female",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
+        baseVoice: "tr_TR-dfki-medium",
+        pitchShift: 1.06,
+        rateFactor: 0.96,
+        noiseBoost: -0.05
+      },
+      {
+        id: "tr_TR-dfki-female-clear",
+        label: "Kadın — DFKI Akıcı Spiker (Net Sunum Sesi)",
+        gender: "female",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
+        baseVoice: "tr_TR-dfki-medium",
+        pitchShift: 1.03,
+        rateFactor: 1.04,
+        noiseBoost: -0.08
+      },
+      {
+        id: "tr_TR-fahrettin-medium",
+        label: "Erkek — Fahrettin Nöral (Derin Erkek Sesi, ~63 MB)",
+        gender: "male",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx.json",
+        baseVoice: "tr_TR-fahrettin-medium",
+        pitchShift: 0.88,
+        rateFactor: 0.98,
+        noiseBoost: 0.0
+      },
+      {
+        id: "tr_TR-fettah-medium",
+        label: "Erkek — Fettah Nöral (Doğal Erkek Sesi, ~63 MB)",
+        gender: "male",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fettah/medium/tr_TR-fettah-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fettah/medium/tr_TR-fettah-medium.onnx.json",
+        baseVoice: "tr_TR-fettah-medium",
+        pitchShift: 0.92,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
+      },
+      {
+        id: "tr_TR-male-narrator",
+        label: "Erkek — Anlatıcı Sesi (Tok & Sakin Erkek Tonu)",
+        gender: "male",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx.json",
+        baseVoice: "tr_TR-fahrettin-medium",
+        pitchShift: 0.84,
+        rateFactor: 0.94,
+        noiseBoost: -0.04
       }
     ],
     en: [
       {
         id: "en_US-hfc_female-medium",
-        label: "English (US) — HFC Female (Doğal, ~63 MB)",
+        label: "Kadın (Female) — HFC Female (~63 MB)",
+        gender: "female",
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx.json"
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx.json",
+        baseVoice: "en_US-hfc_female-medium",
+        pitchShift: 1.0,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
+      },
+      {
+        id: "en_US-lessac-medium",
+        label: "Kadın (Female) — Lessac Natural (~63 MB)",
+        gender: "female",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+        baseVoice: "en_US-lessac-medium",
+        pitchShift: 1.02,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
       },
       {
         id: "en_US-ryan-medium",
-        label: "English (US) — Ryan Male (Doğal, ~63 MB)",
+        label: "Erkek (Male) — Ryan Male (~63 MB)",
+        gender: "male",
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx.json"
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx.json",
+        baseVoice: "en_US-ryan-medium",
+        pitchShift: 1.0,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
+      },
+      {
+        id: "en_US-joe-medium",
+        label: "Erkek (Male) — Joe Narrator (~63 MB)",
+        gender: "male",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/joe/medium/en_US-joe-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/joe/medium/en_US-joe-medium.onnx.json",
+        baseVoice: "en_US-joe-medium",
+        pitchShift: 0.96,
+        rateFactor: 0.98,
+        noiseBoost: 0.0
       }
     ],
     de: [
       {
         id: "de_DE-thorsten-medium",
-        label: "Deutsch — Thorsten (Doğal, ~63 MB)",
+        label: "Erkek (Mann) — Thorsten (~63 MB)",
+        gender: "male",
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx.json"
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx.json",
+        baseVoice: "de_DE-thorsten-medium",
+        pitchShift: 1.0,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
+      },
+      {
+        id: "de_DE-eva_k-x_low",
+        label: "Kadın (Frau) — Eva K (~60 MB)",
+        gender: "female",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/eva_k/x_low/de_DE-eva_k-x_low.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/eva_k/x_low/de_DE-eva_k-x_low.onnx.json",
+        baseVoice: "de_DE-eva_k-x_low",
+        pitchShift: 1.04,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
       }
     ],
     fr: [
       {
         id: "fr_FR-siwis-medium",
-        label: "Français — Siwis (Doğal, ~63 MB)",
+        label: "Kadın (Femme) — Siwis (~63 MB)",
+        gender: "female",
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json"
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json",
+        baseVoice: "fr_FR-siwis-medium",
+        pitchShift: 1.0,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
+      },
+      {
+        id: "fr_FR-gilles-low",
+        label: "Erkek (Homme) — Gilles (~60 MB)",
+        gender: "male",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/gilles/low/fr_FR-gilles-low.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/gilles/low/fr_FR-gilles-low.onnx.json",
+        baseVoice: "fr_FR-gilles-low",
+        pitchShift: 0.94,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
       }
     ],
     es: [
       {
         id: "es_ES-davefx-medium",
-        label: "Español — DaveFX (Doğal, ~63 MB)",
+        label: "Erkek (Hombre) — DaveFX (~63 MB)",
+        gender: "male",
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json"
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json",
+        baseVoice: "es_ES-davefx-medium",
+        pitchShift: 1.0,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
+      },
+      {
+        id: "es_ES-carlfm-x_low",
+        label: "Kadın (Mujer) — CarlFM (~60 MB)",
+        gender: "female",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/carlfm/x_low/es_ES-carlfm-x_low.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/carlfm/x_low/es_ES-carlfm-x_low.onnx.json",
+        baseVoice: "es_ES-carlfm-x_low",
+        pitchShift: 1.05,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
       }
     ],
     it: [
       {
         id: "it_IT-paola-medium",
-        label: "Italiano — Paola (Doğal, ~63 MB)",
+        label: "Kadın (Donna) — Paola (~63 MB)",
+        gender: "female",
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium/it_IT-paola-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium/it_IT-paola-medium.onnx.json"
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium/it_IT-paola-medium.onnx.json",
+        baseVoice: "it_IT-paola-medium",
+        pitchShift: 1.0,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
+      },
+      {
+        id: "it_IT-riccardo-x_low",
+        label: "Erkek (Uomo) — Riccardo (~60 MB)",
+        gender: "male",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/riccardo/x_low/it_IT-riccardo-x_low.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/riccardo/x_low/it_IT-riccardo-x_low.onnx.json",
+        baseVoice: "it_IT-riccardo-x_low",
+        pitchShift: 0.94,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
       }
     ],
     ru: [
       {
         id: "ru_RU-irina-medium",
-        label: "Русский — Irina (Doğal, ~63 MB)",
+        label: "Kadın (Женщина) — Irina (~63 MB)",
+        gender: "female",
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx.json"
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx.json",
+        baseVoice: "ru_RU-irina-medium",
+        pitchShift: 1.0,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
+      },
+      {
+        id: "ru_RU-dmitri-medium",
+        label: "Erkek (Мужчина) — Dmitri (~63 MB)",
+        gender: "male",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium.onnx.json",
+        baseVoice: "ru_RU-dmitri-medium",
+        pitchShift: 0.94,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
       }
     ],
     ar: [
       {
         id: "ar_JO-kareem-medium",
-        label: "العربية — Kareem (Doğal, ~63 MB)",
+        label: "Erkek (ذكر) — Kareem (~63 MB)",
+        gender: "male",
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx.json"
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx.json",
+        baseVoice: "ar_JO-kareem-medium",
+        pitchShift: 1.0,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
+      },
+      {
+        id: "ar_JO-kareem-female-tone",
+        label: "Kadın (أنثى) — Yumuşak Ton",
+        gender: "female",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx.json",
+        baseVoice: "ar_JO-kareem-medium",
+        pitchShift: 1.15,
+        rateFactor: 1.02,
+        noiseBoost: -0.04
       }
     ]
   };
@@ -235,7 +421,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
   const audioCache = new Map();
 
   function save() {
-    try { localStorage.setItem("msd_cfg6", JSON.stringify(cfg)); } catch (_) {}
+    try { localStorage.setItem("msd_cfg7", JSON.stringify(cfg)); } catch (_) {}
   }
   function say(msg, kind) {
     const s = $("status");
@@ -258,6 +444,14 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     $("piperVoice").innerHTML = list.map(m => `<option value="${m.id}">${m.label}</option>`).join("");
     $("piperVoice").value = list.some(m => m.id === cfg.piperVoice) ? cfg.piperVoice : list[0].id;
     cfg.piperVoice = $("piperVoice").value;
+  }
+
+  function findModelMeta(voiceId) {
+    for (const arr of Object.values(PIPER_MODELS)) {
+      const found = arr.find(m => m.id === voiceId);
+      if (found) return found;
+    }
+    return PIPER_MODELS.tr[0];
   }
 
   function readUI() {
@@ -329,7 +523,6 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
 
   const maxLen = e => e === "openai" ? 3000 : e === "piper" ? 260 : 250;
 
-  // --- ONNX Runtime + Türkçe Uyumlu Sesletim (Phonemizer) Motoru ---
   let ortLib = null;
   let phonemizerFn = null;
   const loadedModels = new Map();
@@ -372,8 +565,6 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     return null;
   }
 
-  // Tarayıcıdaki espeak-ng/phonemizer yalnızca İngilizce ("en-us") dil tablosu içerdiğinde "tr" hatası verir.
-  // Türkçe metinleri Piper'ın IPA fonem eşlemesine dönüştüren yerel fonem dönüştürücü:
   function turkishToIpa(input) {
     const s = String(input || "")
       .toLowerCase()
@@ -381,13 +572,11 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
       .replace(/î/g, "i")
       .replace(/û/g, "u");
 
-    // Yaygın Türkçe kısaltma ve ek sesletimleri
     let out = "";
     for (let i = 0; i < s.length; i++) {
       const ch = s[i];
       const next = s[i + 1] || "";
 
-      // Yumuşak g (ğ): ünlüler arasında uzatma/geçiş, sonda sessiz geçiş
       if (ch === "ğ") {
         const prev = s[i - 1] || "";
         const isFront = /[eiöü]/.test(prev) || /[eiöü]/.test(next);
@@ -398,30 +587,16 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         }
         continue;
       }
-
-      // Türkçe c ve ç
       if (ch === "c") { out += "dʒ"; continue; }
       if (ch === "ç") { out += "tʃ"; continue; }
-
-      // Türkçe ş
       if (ch === "ş") { out += "ʃ"; continue; }
-
-      // Türkçe ı ve i
       if (ch === "ı") { out += "ɯ"; continue; }
       if (ch === "i") { out += "i"; continue; }
-
-      // Türkçe ö ve ü
       if (ch === "ö") { out += "ø"; continue; }
       if (ch === "ü") { out += "y"; continue; }
-
-      // Türkçe j ve y
       if (ch === "j") { out += "ʒ"; continue; }
       if (ch === "y") { out += "j"; continue; }
-
-      // Türkçe r (sonda biraz daha yumuşak/titreşimli)
       if (ch === "r") { out += "ɾ"; continue; }
-
-      // Türkçe k ve g (ön ünlülerle damaksıl)
       if (ch === "k") {
         const nearFront = /[eiöü]/.test(next) || /[eiöü]/.test(s[i - 1] || "");
         out += nearFront ? "c" : "k";
@@ -432,14 +607,11 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         out += nearFront ? "ɟ" : "ɡ";
         continue;
       }
-
-      // Türkçe l (ön ünlülerle ince l)
       if (ch === "l") {
         const nearFront = /[eiöü]/.test(next) || /[eiöü]/.test(s[i - 1] || "");
         out += nearFront ? "l" : "ɫ";
         continue;
       }
-
       out += ch;
     }
     return out;
@@ -526,17 +698,9 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     return buf;
   }
 
-  function findModelMeta(voiceId) {
-    for (const arr of Object.values(PIPER_MODELS)) {
-      const found = arr.find(m => m.id === voiceId);
-      if (found) return found;
-    }
-    return PIPER_MODELS.tr[0];
-  }
-
-  async function loadPiperModel(voiceId) {
-    if (loadedModels.has(voiceId)) return loadedModels.get(voiceId);
-    const meta = findModelMeta(voiceId);
+  async function loadPiperModel(meta) {
+    const cacheKey = meta.baseVoice || meta.id;
+    if (loadedModels.has(cacheKey)) return loadedModels.get(cacheKey);
     const ort = await ensureOrt();
 
     say("Ses yapılandırması alınıyor…");
@@ -559,8 +723,26 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     });
 
     const entry = { session, modelCfg, ort };
-    loadedModels.set(voiceId, entry);
+    loadedModels.set(cacheKey, entry);
     return entry;
+  }
+
+  // Ses tonu (pitchShift) ayarını örnek hızı üzerinden doğal şekilde uygulayan yardımcı
+  function shiftSamplesPitch(samples, pitchFactor) {
+    if (!pitchFactor || Math.abs(pitchFactor - 1.0) < 0.005) {
+      return samples;
+    }
+    const factor = Math.max(0.75, Math.min(1.25, pitchFactor));
+    const outLen = Math.max(1, Math.round(samples.length / factor));
+    const out = new Float32Array(outLen);
+    for (let i = 0; i < outLen; i++) {
+      const srcIdx = i * factor;
+      const idx0 = Math.floor(srcIdx);
+      const idx1 = Math.min(samples.length - 1, idx0 + 1);
+      const frac = srcIdx - idx0;
+      out[i] = samples[idx0] * (1 - frac) + samples[idx1] * frac;
+    }
+    return out;
   }
 
   function float32ToWavBlob(samples, sampleRate) {
@@ -594,10 +776,11 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
   }
 
   async function synthesizePiperBlob(text) {
-    const key = ["piper", cfg.lang, cfg.piperVoice, cfg.rate, text].join("|");
+    const meta = findModelMeta(cfg.piperVoice);
+    const key = ["piper", cfg.lang, meta.id, cfg.rate, text].join("|");
     if (audioCache.has(key)) return audioCache.get(key);
 
-    const { session, modelCfg, ort } = await loadPiperModel(cfg.piperVoice);
+    const { session, modelCfg, ort } = await loadPiperModel(meta);
     const ipaLine = await textToPhonemeString(text, modelCfg, cfg.lang);
     const normalized = ipaLine.normalize("NFD");
 
@@ -622,10 +805,11 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     const inputLengths = BigInt64Array.from([BigInt(ids.length)]);
 
     const inf = modelCfg.inference || {};
-    const noiseScale = inf.noise_scale ?? 0.667;
+    const noiseScale = Math.max(0.2, (inf.noise_scale ?? 0.667) + (meta.noiseBoost || 0));
     const baseLengthScale = inf.length_scale ?? 1.0;
     const noiseW = inf.noise_w ?? 0.8;
-    const lengthScale = baseLengthScale / Math.max(0.5, Math.min(2.0, cfg.rate));
+    const effectiveRate = Math.max(0.5, Math.min(2.0, cfg.rate * (meta.rateFactor || 1.0)));
+    const lengthScale = baseLengthScale / effectiveRate;
 
     const feeds = {
       input: new ort.Tensor("int64", inputIds, [1, ids.length]),
@@ -641,7 +825,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     const outName = session.outputNames[0];
     const audioTensor = results[outName];
     const sampleRate = (modelCfg.audio && modelCfg.audio.sample_rate) || 22050;
-    const blob = float32ToWavBlob(audioTensor.data, sampleRate);
+    const shifted = shiftSamplesPitch(audioTensor.data, meta.pitchShift || 1.0);
+    const blob = float32ToWavBlob(shifted, sampleRate);
     audioCache.set(key, blob);
     return blob;
   }
@@ -760,6 +945,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
 
     try {
       if (cfg.engine === "piper") {
+        const meta = findModelMeta(cfg.piperVoice);
         say("Doğal ses hazırlanıyor…");
         let nextPromise = synthesizePiperBlob(parts[0]);
         for (let i = 0; i < parts.length; i++) {
@@ -767,8 +953,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
           if (my !== token) return;
           nextPromise = i + 1 < parts.length ? synthesizePiperBlob(parts[i + 1]) : null;
           if (nextPromise) nextPromise.catch(() => {});
-          say(`Doğal insan sesiyle okunuyor… (${i + 1}/${parts.length})`);
-          setLive(parts[i], `Piper Nöral Ses • Bölüm ${i + 1}/${parts.length}`);
+          say(`Okunuyor (${meta.label.split("—")[0].trim()})… (${i + 1}/${parts.length})`);
+          setLive(parts[i], `${meta.label} • Bölüm ${i + 1}/${parts.length}`);
           $("prog").style.width = (i / parts.length * 100) + "%";
           const u = URL.createObjectURL(blob);
           try {
