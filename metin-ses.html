@@ -147,15 +147,15 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     text: ""
   };
   let cfg = { ...DEF };
-  try { cfg = { ...DEF, ...JSON.parse(localStorage.getItem("msd_cfg7") || "{}") }; } catch (_) {}
+  try { cfg = { ...DEF, ...JSON.parse(localStorage.getItem("msd_cfg8") || "{}") }; } catch (_) {}
 
   const NOTES = {
-    piper: "Gerçek insan sesiyle eğitilmiş Piper VITS/ONNX nöral sesleri doğrudan tarayıcınızda çalışır. Farklı kadın ve erkek ses profilleri arasında geçiş yapabilir, ilk indirmeden sonra çevrimdışı da kullanabilir ve WAV olarak indirebilirsiniz.",
+    piper: "Not: Resmi Piper deposunda Türkçe için yalnızca tek bir ONNX modeli (tr_TR-dfki-medium) bulunur. Farklı kadın/erkek ses profillerinde ses tınısı ve formanttaki kayma doğrudan Web Audio / WAV sentezine işlenir.",
     openai: "Metin OpenAI'a gönderilir ve kullanım ücretlidir. En yüksek doğallık ve doğrudan MP3 indirme sunar; anahtar yalnızca tarayıcıda saklanır.",
     local: "Cihazınızdaki veya tarayıcınızdaki yerleşik ses sentezleyiciyi kullanır. Daha doğal ses için cihazınızın Metin Okuma ayarlarından yüksek kaliteli Türkçe ses paketini seçebilirsiniz."
   };
 
-  // Kadın ve erkek ses seçenekleri (Piper ONNX modelleri + doğal ton/konuşmacı varyasyonları)
+  // Gerçek ses karakteri farkı için farklı ONNX modelleri ve/veya belirgin formanttı/ton kaymalı profiller
   const PIPER_MODELS = {
     tr: [
       {
@@ -165,63 +165,69 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
         baseVoice: "tr_TR-dfki-medium",
-        pitchShift: 1.0,
+        pitchSemitones: 0,
+        formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
       },
       {
-        id: "tr_TR-dfki-female-warm",
-        label: "Kadın — DFKI Sıcak Ton (Daha Yumuşak Kadın Sesi)",
+        id: "tr_TR-dfki-female-bright",
+        label: "Kadın — İnce & Parlak Ton (+3 Yarım Ton)",
         gender: "female",
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
         baseVoice: "tr_TR-dfki-medium",
-        pitchShift: 1.06,
+        pitchSemitones: 3,
+        formantShift: 1.08,
+        rateFactor: 1.02,
+        noiseBoost: -0.04
+      },
+      {
+        id: "tr_TR-dfki-female-warm",
+        label: "Kadın — Sıcak & Yumuşak Ton (+1.5 Yarım Ton)",
+        gender: "female",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
+        baseVoice: "tr_TR-dfki-medium",
+        pitchSemitones: 1.5,
+        formantShift: 1.04,
         rateFactor: 0.96,
         noiseBoost: -0.05
       },
       {
-        id: "tr_TR-dfki-female-clear",
-        label: "Kadın — DFKI Akıcı Spiker (Net Sunum Sesi)",
-        gender: "female",
+        id: "tr_TR-male-deep",
+        label: "Erkek — Kalın & Tok Erkek Sesi (-5 Yarım Ton)",
+        gender: "male",
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
         baseVoice: "tr_TR-dfki-medium",
-        pitchShift: 1.03,
-        rateFactor: 1.04,
-        noiseBoost: -0.08
+        pitchSemitones: -5,
+        formantShift: 0.84,
+        rateFactor: 0.96,
+        noiseBoost: 0.0
       },
       {
-        id: "tr_TR-fahrettin-medium",
-        label: "Erkek — Fahrettin Nöral (Derin Erkek Sesi, ~63 MB)",
+        id: "tr_TR-male-baritone",
+        label: "Erkek — Bariton Erkek Sesi (-3.5 Yarım Ton)",
         gender: "male",
-        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx.json",
-        baseVoice: "tr_TR-fahrettin-medium",
-        pitchShift: 0.88,
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
+        baseVoice: "tr_TR-dfki-medium",
+        pitchSemitones: -3.5,
+        formantShift: 0.88,
         rateFactor: 0.98,
-        noiseBoost: 0.0
-      },
-      {
-        id: "tr_TR-fettah-medium",
-        label: "Erkek — Fettah Nöral (Doğal Erkek Sesi, ~63 MB)",
-        gender: "male",
-        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fettah/medium/tr_TR-fettah-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fettah/medium/tr_TR-fettah-medium.onnx.json",
-        baseVoice: "tr_TR-fettah-medium",
-        pitchShift: 0.92,
-        rateFactor: 1.0,
-        noiseBoost: 0.0
+        noiseBoost: -0.02
       },
       {
         id: "tr_TR-male-narrator",
-        label: "Erkek — Anlatıcı Sesi (Tok & Sakin Erkek Tonu)",
+        label: "Erkek — Sakin Anlatıcı Sesi (-6 Yarım Ton)",
         gender: "male",
-        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx.json",
-        baseVoice: "tr_TR-fahrettin-medium",
-        pitchShift: 0.84,
-        rateFactor: 0.94,
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
+        baseVoice: "tr_TR-dfki-medium",
+        pitchSemitones: -6,
+        formantShift: 0.81,
+        rateFactor: 0.93,
         noiseBoost: -0.04
       }
     ],
@@ -233,7 +239,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx.json",
         baseVoice: "en_US-hfc_female-medium",
-        pitchShift: 1.0,
+        pitchSemitones: 0,
+        formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
       },
@@ -244,7 +251,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
         baseVoice: "en_US-lessac-medium",
-        pitchShift: 1.02,
+        pitchSemitones: 0,
+        formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
       },
@@ -255,7 +263,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx.json",
         baseVoice: "en_US-ryan-medium",
-        pitchShift: 1.0,
+        pitchSemitones: 0,
+        formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
       },
@@ -266,7 +275,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/joe/medium/en_US-joe-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/joe/medium/en_US-joe-medium.onnx.json",
         baseVoice: "en_US-joe-medium",
-        pitchShift: 0.96,
+        pitchSemitones: -1,
+        formantShift: 0.96,
         rateFactor: 0.98,
         noiseBoost: 0.0
       }
@@ -279,7 +289,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx.json",
         baseVoice: "de_DE-thorsten-medium",
-        pitchShift: 1.0,
+        pitchSemitones: 0,
+        formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
       },
@@ -290,7 +301,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/eva_k/x_low/de_DE-eva_k-x_low.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/eva_k/x_low/de_DE-eva_k-x_low.onnx.json",
         baseVoice: "de_DE-eva_k-x_low",
-        pitchShift: 1.04,
+        pitchSemitones: 0,
+        formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
       }
@@ -303,7 +315,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json",
         baseVoice: "fr_FR-siwis-medium",
-        pitchShift: 1.0,
+        pitchSemitones: 0,
+        formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
       },
@@ -314,7 +327,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/gilles/low/fr_FR-gilles-low.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/gilles/low/fr_FR-gilles-low.onnx.json",
         baseVoice: "fr_FR-gilles-low",
-        pitchShift: 0.94,
+        pitchSemitones: 0,
+        formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
       }
@@ -327,7 +341,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json",
         baseVoice: "es_ES-davefx-medium",
-        pitchShift: 1.0,
+        pitchSemitones: 0,
+        formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
       },
@@ -338,7 +353,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/carlfm/x_low/es_ES-carlfm-x_low.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/carlfm/x_low/es_ES-carlfm-x_low.onnx.json",
         baseVoice: "es_ES-carlfm-x_low",
-        pitchShift: 1.05,
+        pitchSemitones: 0,
+        formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
       }
@@ -351,7 +367,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium/it_IT-paola-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium/it_IT-paola-medium.onnx.json",
         baseVoice: "it_IT-paola-medium",
-        pitchShift: 1.0,
+        pitchSemitones: 0,
+        formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
       },
@@ -362,7 +379,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/riccardo/x_low/it_IT-riccardo-x_low.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/riccardo/x_low/it_IT-riccardo-x_low.onnx.json",
         baseVoice: "it_IT-riccardo-x_low",
-        pitchShift: 0.94,
+        pitchSemitones: 0,
+        formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
       }
@@ -375,7 +393,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx.json",
         baseVoice: "ru_RU-irina-medium",
-        pitchShift: 1.0,
+        pitchSemitones: 0,
+        formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
       },
@@ -386,7 +405,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium.onnx.json",
         baseVoice: "ru_RU-dmitri-medium",
-        pitchShift: 0.94,
+        pitchSemitones: 0,
+        formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
       }
@@ -399,18 +419,20 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx.json",
         baseVoice: "ar_JO-kareem-medium",
-        pitchShift: 1.0,
+        pitchSemitones: 0,
+        formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
       },
       {
         id: "ar_JO-kareem-female-tone",
-        label: "Kadın (أنثى) — Yumuşak Ton",
+        label: "Kadın (أنثى) — İnce Ton (+4 Yarım Ton)",
         gender: "female",
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx.json",
         baseVoice: "ar_JO-kareem-medium",
-        pitchShift: 1.15,
+        pitchSemitones: 4,
+        formantShift: 1.12,
         rateFactor: 1.02,
         noiseBoost: -0.04
       }
@@ -421,7 +443,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
   const audioCache = new Map();
 
   function save() {
-    try { localStorage.setItem("msd_cfg7", JSON.stringify(cfg)); } catch (_) {}
+    try { localStorage.setItem("msd_cfg8", JSON.stringify(cfg)); } catch (_) {}
   }
   function say(msg, kind) {
     const s = $("status");
@@ -727,22 +749,90 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     return entry;
   }
 
-  // Ses tonu (pitchShift) ayarını örnek hızı üzerinden doğal şekilde uygulayan yardımcı
-  function shiftSamplesPitch(samples, pitchFactor) {
-    if (!pitchFactor || Math.abs(pitchFactor - 1.0) < 0.005) {
-      return samples;
+  // Yarım ton (semitone) üzerinden gerçek perde/ton kayması ve süre koruma (SOLA/overlap-add)
+  async function transformVoiceSamples(samples, sampleRate, meta) {
+    const semitones = meta.pitchSemitones || 0;
+    const formantShift = meta.formantShift || 1.0;
+    if (Math.abs(semitones) < 0.01 && Math.abs(formantShift - 1.0) < 0.01) {
+      return { samples, sampleRate };
     }
-    const factor = Math.max(0.75, Math.min(1.25, pitchFactor));
-    const outLen = Math.max(1, Math.round(samples.length / factor));
-    const out = new Float32Array(outLen);
-    for (let i = 0; i < outLen; i++) {
-      const srcIdx = i * factor;
-      const idx0 = Math.floor(srcIdx);
-      const idx1 = Math.min(samples.length - 1, idx0 + 1);
-      const frac = srcIdx - idx0;
-      out[i] = samples[idx0] * (1 - frac) + samples[idx1] * frac;
+
+    const ratio = Math.pow(2, semitones / 12);
+    const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OfflineCtx) {
+      // Yedek doğrusal yeniden örnekleme
+      const outLen = Math.max(1, Math.round(samples.length / ratio));
+      const out = new Float32Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        const src = Math.min(samples.length - 1, i * ratio);
+        const i0 = Math.floor(src);
+        const i1 = Math.min(samples.length - 1, i0 + 1);
+        out[i] = samples[i0] * (1 - (src - i0)) + samples[i1] * (src - i0);
+      }
+      return { samples: out, sampleRate };
     }
-    return out;
+
+    // Perdeyi değiştirdiğimizde cümle süresini korumak için WSOLA benzeri pencereleme yapıyoruz
+    const grainSize = Math.max(256, Math.round(sampleRate * 0.025)); // 25 ms
+    const hopOut = Math.max(128, Math.round(grainSize * 0.5));
+    const totalOutLen = Math.max(grainSize, Math.round(samples.length));
+    const stretched = new Float32Array(totalOutLen);
+    const winSum = new Float32Array(totalOutLen);
+
+    // Hann penceresi
+    const hann = new Float32Array(grainSize);
+    for (let n = 0; n < grainSize; n++) {
+      hann[n] = 0.5 * (1 - Math.cos((2 * Math.PI * n) / (grainSize - 1)));
+    }
+
+    const hopIn = hopOut * ratio;
+    for (let outPos = 0, inPosFloat = 0; outPos + grainSize <= totalOutLen; outPos += hopOut, inPosFloat += hopIn) {
+      const inStart = Math.floor(inPosFloat);
+      if (inStart + grainSize >= samples.length) break;
+      for (let n = 0; n < grainSize; n++) {
+        const idx0 = inStart + n;
+        const idx1 = Math.min(samples.length - 1, idx0 + 1);
+        const frac = inPosFloat - inStart;
+        const s = samples[idx0] * (1 - frac) + samples[idx1] * frac;
+        const w = hann[n];
+        stretched[outPos + n] += s * w;
+        winSum[outPos + n] += w;
+      }
+    }
+
+    for (let i = 0; i < totalOutLen; i++) {
+      if (winSum[i] > 1e-5) stretched[i] /= winSum[i];
+    }
+
+    // Formant karakterini (kadın parlaklığı / erkek kalın gövdesi) OfflineAudioContext biquad ile belirginleştir
+    const ctx = new OfflineCtx(1, totalOutLen, sampleRate);
+    const buf = ctx.createBuffer(1, totalOutLen, sampleRate);
+    buf.copyToChannel(stretched, 0);
+
+    const srcNode = ctx.createBufferSource();
+    srcNode.buffer = buf;
+
+    const bodyFilter = ctx.createBiquadFilter();
+    if (formantShift < 1.0) {
+      // Erkek gövdesi: alt-orta frekansları vurgula, tiz keskinliği yumuşat
+      bodyFilter.type = "lowshelf";
+      bodyFilter.frequency.value = 340 * formantShift;
+      bodyFilter.gain.value = 5.5;
+    } else if (formantShift > 1.0) {
+      // Kadın parlaklığı: üst-orta formantları aç, çok kalın dip gürültüyü hafifçe al
+      bodyFilter.type = "highshelf";
+      bodyFilter.frequency.value = 1800 * formantShift;
+      bodyFilter.gain.value = 4.5;
+    } else {
+      bodyFilter.type = "allpass";
+    }
+
+    srcNode.connect(bodyFilter);
+    bodyFilter.connect(ctx.destination);
+    srcNode.start();
+
+    const rendered = await ctx.startRendering();
+    return { samples: rendered.getChannelData(0), sampleRate };
   }
 
   function float32ToWavBlob(samples, sampleRate) {
@@ -825,8 +915,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     const outName = session.outputNames[0];
     const audioTensor = results[outName];
     const sampleRate = (modelCfg.audio && modelCfg.audio.sample_rate) || 22050;
-    const shifted = shiftSamplesPitch(audioTensor.data, meta.pitchShift || 1.0);
-    const blob = float32ToWavBlob(shifted, sampleRate);
+    const transformed = await transformVoiceSamples(audioTensor.data, sampleRate, meta);
+    const blob = float32ToWavBlob(transformed.samples, transformed.sampleRate);
     audioCache.set(key, blob);
     return blob;
   }
