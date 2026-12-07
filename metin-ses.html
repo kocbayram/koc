@@ -149,15 +149,15 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     text: ""
   };
   let cfg = { ...DEF };
-  try { cfg = { ...DEF, ...JSON.parse(localStorage.getItem("msd_cfg5") || "{}") }; } catch (_) {}
+  try { cfg = { ...DEF, ...JSON.parse(localStorage.getItem("msd_cfg6") || "{}") }; } catch (_) {}
 
   const NOTES = {
-    piper: "Gerçek insan sesiyle eğitilmiş Piper VITS/ONNX nöral yapay zekâ modelini doğrudan tarayıcınızda çalıştırır. İlk okumada ~63 MB ses modeli güvenli önbelleğe indirilir, sonraki kullanımlarda anında ve çevrimdışı çalışır. Üretilen sesi WAV olarak indirebilirsiniz.",
+    piper: "Gerçek insan sesiyle eğitilmiş Piper VITS/ONNX nöral yapay zekâ modelini doğrudan tarayıcınızda çalıştırır. İlk okumada ~63 MB ses modeli önbelleğe indirilir, sonra çevrimdışı da çalışır ve WAV olarak indirilebilir.",
     openai: "Metin OpenAI'a gönderilir ve kullanım ücretlidir. En yüksek doğallık ve doğrudan MP3 indirme sunar; anahtar yalnızca tarayıcıda saklanır.",
-    local: "Cihazınızdaki veya tarayıcınızdaki yerleşik ses sentezleyiciyi kullanır. Daha doğal ses için telefonunuzun Metin Okuma (TTS) ayarlarından 'Google Konuşma Tanıma ve Sentez' veya 'Samsung TTS' yüksek kaliteli Türkçe paketini seçin."
+    local: "Cihazınızdaki veya tarayıcınızdaki yerleşik ses sentezleyiciyi kullanır. Daha doğal ses için cihazınızın Metin Okuma ayarlarından yüksek kaliteli Türkçe ses paketini seçebilirsiniz."
   };
 
-  // Doğrulanmış HuggingFace ONNX model yolları (eski voices.json 404/HTML döndürdüğü için doğrudan eşleştirme yapılır)
+  // Doğrulanmış HuggingFace ONNX modelleri
   const PIPER_MODELS = {
     tr: [
       {
@@ -235,7 +235,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
   const audioCache = new Map();
 
   function save() {
-    try { localStorage.setItem("msd_cfg5", JSON.stringify(cfg)); } catch (_) {}
+    try { localStorage.setItem("msd_cfg6", JSON.stringify(cfg)); } catch (_) {}
   }
   function say(msg, kind) {
     const s = $("status");
@@ -329,7 +329,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
 
   const maxLen = e => e === "openai" ? 3000 : e === "piper" ? 260 : 250;
 
-  // --- Doğrudan ONNX + Phonemizer Tabanlı Piper Nöral Motoru (JSON.parse hatasını önler) ---
+  // --- ONNX Runtime + Türkçe Uyumlu Sesletim (Phonemizer) Motoru ---
   let ortLib = null;
   let phonemizerFn = null;
   const loadedModels = new Map();
@@ -369,7 +369,104 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         }
       } catch (_) {}
     }
-    throw new Error("Fonem (sesletim) modülü yüklenemedi.");
+    return null;
+  }
+
+  // Tarayıcıdaki espeak-ng/phonemizer yalnızca İngilizce ("en-us") dil tablosu içerdiğinde "tr" hatası verir.
+  // Türkçe metinleri Piper'ın IPA fonem eşlemesine dönüştüren yerel fonem dönüştürücü:
+  function turkishToIpa(input) {
+    const s = String(input || "")
+      .toLowerCase()
+      .replace(/â/g, "a")
+      .replace(/î/g, "i")
+      .replace(/û/g, "u");
+
+    // Yaygın Türkçe kısaltma ve ek sesletimleri
+    let out = "";
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      const next = s[i + 1] || "";
+
+      // Yumuşak g (ğ): ünlüler arasında uzatma/geçiş, sonda sessiz geçiş
+      if (ch === "ğ") {
+        const prev = s[i - 1] || "";
+        const isFront = /[eiöü]/.test(prev) || /[eiöü]/.test(next);
+        if (/[aeıioöuü]/.test(prev) && /[aeıioöuü]/.test(next)) {
+          out += isFront ? "ːj" : "ː";
+        } else if (/[aeıioöuü]/.test(prev)) {
+          out += "ː";
+        }
+        continue;
+      }
+
+      // Türkçe c ve ç
+      if (ch === "c") { out += "dʒ"; continue; }
+      if (ch === "ç") { out += "tʃ"; continue; }
+
+      // Türkçe ş
+      if (ch === "ş") { out += "ʃ"; continue; }
+
+      // Türkçe ı ve i
+      if (ch === "ı") { out += "ɯ"; continue; }
+      if (ch === "i") { out += "i"; continue; }
+
+      // Türkçe ö ve ü
+      if (ch === "ö") { out += "ø"; continue; }
+      if (ch === "ü") { out += "y"; continue; }
+
+      // Türkçe j ve y
+      if (ch === "j") { out += "ʒ"; continue; }
+      if (ch === "y") { out += "j"; continue; }
+
+      // Türkçe r (sonda biraz daha yumuşak/titreşimli)
+      if (ch === "r") { out += "ɾ"; continue; }
+
+      // Türkçe k ve g (ön ünlülerle damaksıl)
+      if (ch === "k") {
+        const nearFront = /[eiöü]/.test(next) || /[eiöü]/.test(s[i - 1] || "");
+        out += nearFront ? "c" : "k";
+        continue;
+      }
+      if (ch === "g") {
+        const nearFront = /[eiöü]/.test(next) || /[eiöü]/.test(s[i - 1] || "");
+        out += nearFront ? "ɟ" : "ɡ";
+        continue;
+      }
+
+      // Türkçe l (ön ünlülerle ince l)
+      if (ch === "l") {
+        const nearFront = /[eiöü]/.test(next) || /[eiöü]/.test(s[i - 1] || "");
+        out += nearFront ? "l" : "ɫ";
+        continue;
+      }
+
+      out += ch;
+    }
+    return out;
+  }
+
+  async function textToPhonemeString(text, modelCfg, langCode) {
+    const rawLang = (langCode || cfg.lang || "tr").toLowerCase();
+    if (rawLang === "tr") {
+      return turkishToIpa(text);
+    }
+
+    try {
+      const phonemize = await ensurePhonemizer();
+      if (phonemize) {
+        const targetVoice = rawLang === "en" ? "en-us" : (modelCfg.espeak && modelCfg.espeak.voice) || "en-us";
+        const res = await phonemize(text, targetVoice);
+        const line = Array.isArray(res) ? res.join(" ") : String(res || "");
+        if (line.trim()) return line;
+      }
+    } catch (err) {
+      const msg = String((err && err.message) || err);
+      if (/invalid language identifier/i.test(msg)) {
+        return turkishToIpa(text);
+      }
+    }
+
+    return rawLang === "tr" ? turkishToIpa(text) : String(text || "").toLowerCase();
   }
 
   async function fetchCachedBytes(url, label, onProgress) {
@@ -393,7 +490,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
 
     const contentType = (res.headers.get("content-type") || "").toLowerCase();
     if (url.endsWith(".json") && contentType.includes("text/html")) {
-      throw new Error("Model yapılandırması yerine HTML sayfası döndü (ağ engeli veya yönlendirme).");
+      throw new Error("Model yapılandırması yerine HTML sayfası döndü.");
     }
 
     const total = +(res.headers.get("content-length") || 0);
@@ -446,7 +543,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     const jsonBuf = await fetchCachedBytes(meta.json, "Model yapılandırması");
     const jsonText = new TextDecoder("utf-8").decode(jsonBuf).trim();
     if (!jsonText.startsWith("{")) {
-      throw new Error("Model yapılandırma dosyası geçersiz biçimde geldi. Önbelleği sıfırlayıp tekrar deneyin.");
+      throw new Error("Model yapılandırma dosyası geçersiz biçimde geldi.");
     }
     const modelCfg = JSON.parse(jsonText);
 
@@ -497,15 +594,11 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
   }
 
   async function synthesizePiperBlob(text) {
-    const key = ["piper", cfg.piperVoice, cfg.rate, text].join("|");
+    const key = ["piper", cfg.lang, cfg.piperVoice, cfg.rate, text].join("|");
     if (audioCache.has(key)) return audioCache.get(key);
 
     const { session, modelCfg, ort } = await loadPiperModel(cfg.piperVoice);
-    const phonemize = await ensurePhonemizer();
-
-    const espeakVoice = (modelCfg.espeak && modelCfg.espeak.voice) || "tr";
-    const rawPhonemes = await phonemize(text, espeakVoice);
-    const ipaLine = Array.isArray(rawPhonemes) ? rawPhonemes.join(" ") : String(rawPhonemes || "");
+    const ipaLine = await textToPhonemeString(text, modelCfg, cfg.lang);
     const normalized = ipaLine.normalize("NFD");
 
     const idMap = modelCfg.phoneme_id_map || {};
