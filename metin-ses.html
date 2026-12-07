@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Metin → Ses Dönüştürücü</title>
+<style>
+:root{
+  --bg:#f3f6f5; --card:#ffffff; --ink:#14201d; --mut:#586763; --line:#cfd9d6;
+  --ac:#0f766e; --ac-ink:#ffffff; --warn:#b45309; --err:#b91c1c; --hi-bg:rgba(15,118,110,.09);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1514; --card:#162220; --ink:#e6efed; --mut:#9db0ab; --line:#2b3d3a; --ac:#2dd4bf; --ac-ink:#06201d; --warn:#fbbf24; --err:#f87171; --hi-bg:rgba(45,212,191,.12)}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.35rem;margin:6px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 14px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+textarea{width:100%;min-height:190px;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;line-height:1.55}
+.live-box{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--hi-bg);border:1px solid var(--line);font-size:.92rem;line-height:1.5;color:var(--ink)}
+.live-tag{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ac);display:block;margin-bottom:3px}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--mut);font-size:.85rem;margin:6px 2px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:transparent;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button.primary{background:var(--ac);color:var(--ac-ink);border-color:var(--ac);font-weight:600;flex:1 1 140px}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:.88rem;color:var(--mut)}
+label>select,label>input[type=password],label>input[type=text]{display:block;width:100%;margin-top:4px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
+.full{grid-column:1/-1}
+.note{font-size:.85rem;color:var(--mut);margin:8px 0 0}
+#status{min-height:1.5em;margin:0 0 6px;font-size:.95rem}
+#status.err{color:var(--err)} #status.ok{color:var(--ac)} #status.warn{color:var(--warn)}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .25s}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Metin → Ses Dönüştürücü</h1>
+  <p class="sub">Doğal insan sesiyle okuma. Ücretsiz yapay zekâ modeli doğrudan tarayıcıda çalışır.</p>
+
+  <section class="card" aria-label="Metin">
+    <textarea id="text" placeholder="Okunacak metni buraya yazın veya yapıştırın…"></textarea>
+    <div class="live-box" id="liveBox" hidden>
+      <span class="live-tag" id="liveTag">Şu an okunan bölüm</span>
+      <div id="liveText"></div>
+    </div>
+    <div class="meta"><span id="count">0 karakter</span><span id="eta"></span></div>
+    <div class="row">
+      <button id="paste" type="button">Yapıştır</button>
+      <button id="file" type="button">.txt yükle</button>
+      <button id="clear" type="button">Temizle</button>
+      <input id="fileIn" type="file" accept=".txt,text/plain" hidden>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Oynatma">
+    <p id="status" role="status" aria-live="polite"></p>
+    <div class="row" style="margin-top:0">
+      <button id="play" class="primary" type="button">▶ Oku</button>
+      <button id="pause" type="button" disabled>⏸ Duraklat</button>
+      <button id="stop" type="button" disabled>⏹ Durdur</button>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <div class="row">
+      <button id="download" type="button">⬇ WAV olarak indir</button>
+      <button id="clearCache" type="button" hidden>Önbelleği sıfırla</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Ayarlar">
+    <div class="grid">
+      <label class="full">Ses motoru
+        <select id="engine">
+          <option value="piper">Piper Nöral Yapay Zekâ Sesi — ücretsiz, anahtarsız, gerçek insan sesi (WAV indirir)</option>
+          <option value="openai">OpenAI TTS Sesi — stüdyo kalitesinde insan sesi, API anahtarı gerekir (MP3 indirir)</option>
+          <option value="local">Cihaz / Sistem Sesi — internet gerektirmez (cihaza göre değişir)</option>
+        </select>
+      </label>
+
+      <label id="langBox">Dil
+        <select id="lang">
+          <option value="tr">Türkçe</option>
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="it">Italiano</option>
+          <option value="ru">Русский</option>
+          <option value="ar">العربية</option>
+        </select>
+      </label>
+
+      <label id="piperBox">Yapay zekâ sesi (Piper)
+        <select id="piperVoice">
+          <option value="tr_TR-dfki-medium">Türkçe — DFKI Nöral (Doğal İnsan Sesi)</option>
+        </select>
+      </label>
+
+      <label id="voiceBox" hidden>Cihaz sesi
+        <select id="voice"></select>
+      </label>
+
+      <label id="keyBox" class="full" hidden>OpenAI API anahtarı
+        <input id="apiKey" type="password" autocomplete="off" placeholder="sk-…">
+      </label>
+      <label id="oaVoiceBox" hidden>OpenAI sesi
+        <select id="oaVoice">
+          <option>nova</option><option>shimmer</option><option>alloy</option><option>coral</option>
+          <option>sage</option><option>onyx</option><option>echo</option><option>fable</option><option>ash</option>
+        </select>
+      </label>
+
+      <label>Hız: <b id="rv">1.0</b>
+        <input id="rate" type="range" min="0.5" max="2" step="0.1" value="1">
+      </label>
+      <label id="pitchBox" hidden>Ton: <b id="pv">1.0</b>
+        <input id="pitch" type="range" min="0.5" max="2" step="0.1" value="1">
+      </label>
+    </div>
+    <p class="note" id="engNote"></p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const DEF = {
+    engine: "piper",
+    lang: "tr",
+    voice: "",
+    piperVoice: "tr_TR-dfki-medium",
+    oaVoice: "nova",
+    apiKey: "",
+    rate: 1,
+    pitch: 1,
+    text: ""
+  };
+  let cfg = { ...DEF };
+  try { cfg = { ...DEF, ...JSON.parse(localStorage.getItem("msd_cfg5") || "{}") }; } catch (_) {}
+
+  const NOTES = {
+    piper: "Gerçek insan sesiyle eğitilmiş Piper VITS/ONNX nöral yapay zekâ modelini doğrudan tarayıcınızda çalıştırır. İlk okumada ~63 MB ses modeli güvenli önbelleğe indirilir, sonraki kullanımlarda anında ve çevrimdışı çalışır. Üretilen sesi WAV olarak indirebilirsiniz.",
+    openai: "Metin OpenAI'a gönderilir ve kullanım ücretlidir. En yüksek doğallık ve doğrudan MP3 indirme sunar; anahtar yalnızca tarayıcıda saklanır.",
+    local: "Cihazınızdaki veya tarayıcınızdaki yerleşik ses sentezleyiciyi kullanır. Daha doğal ses için telefonunuzun Metin Okuma (TTS) ayarlarından 'Google Konuşma Tanıma ve Sentez' veya 'Samsung TTS' yüksek kaliteli Türkçe paketini seçin."
+  };
+
+  // Doğrulanmış HuggingFace ONNX model yolları (eski voices.json 404/HTML döndürdüğü için doğrudan eşleştirme yapılır)
+  const PIPER_MODELS = {
+    tr: [
+      {
+        id: "tr_TR-dfki-medium",
+        label: "Türkçe — DFKI Nöral (Doğal İnsan Sesi, ~63 MB)",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json"
+      }
+    ],
+    en: [
+      {
+        id: "en_US-hfc_female-medium",
+        label: "English (US) — HFC Female (Doğal, ~63 MB)",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx.json"
+      },
+      {
+        id: "en_US-ryan-medium",
+        label: "English (US) — Ryan Male (Doğal, ~63 MB)",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx.json"
+      }
+    ],
+    de: [
+      {
+        id: "de_DE-thorsten-medium",
+        label: "Deutsch — Thorsten (Doğal, ~63 MB)",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx.json"
+      }
+    ],
+    fr: [
+      {
+        id: "fr_FR-siwis-medium",
+        label: "Français — Siwis (Doğal, ~63 MB)",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json"
+      }
+    ],
+    es: [
+      {
+        id: "es_ES-davefx-medium",
+        label: "Español — DaveFX (Doğal, ~63 MB)",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json"
+      }
+    ],
+    it: [
+      {
+        id: "it_IT-paola-medium",
+        label: "Italiano — Paola (Doğal, ~63 MB)",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium/it_IT-paola-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium/it_IT-paola-medium.onnx.json"
+      }
+    ],
+    ru: [
+      {
+        id: "ru_RU-irina-medium",
+        label: "Русский — Irina (Doğal, ~63 MB)",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx.json"
+      }
+    ],
+    ar: [
+      {
+        id: "ar_JO-kareem-medium",
+        label: "العربية — Kareem (Doğal, ~63 MB)",
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx.json"
+      }
+    ]
+  };
+
+  let token = 0, audio = new Audio(), curResolve = null, playing = false, paused = false;
+  const audioCache = new Map();
+
+  function save() {
+    try { localStorage.setItem("msd_cfg5", JSON.stringify(cfg)); } catch (_) {}
+  }
+  function say(msg, kind) {
+    const s = $("status");
+    s.textContent = msg;
+    s.className = kind || "";
+  }
+  function setLive(text, label) {
+    if (!text) {
+      $("liveBox").hidden = true;
+      $("liveText").textContent = "";
+      return;
+    }
+    $("liveBox").hidden = false;
+    if (label) $("liveTag").textContent = label;
+    $("liveText").textContent = text;
+  }
+
+  function fillPiperList() {
+    const list = PIPER_MODELS[cfg.lang] || PIPER_MODELS.tr;
+    $("piperVoice").innerHTML = list.map(m => `<option value="${m.id}">${m.label}</option>`).join("");
+    $("piperVoice").value = list.some(m => m.id === cfg.piperVoice) ? cfg.piperVoice : list[0].id;
+    cfg.piperVoice = $("piperVoice").value;
+  }
+
+  function readUI() {
+    cfg.engine = $("engine").value;
+    cfg.lang = $("lang").value;
+    cfg.piperVoice = $("piperVoice").value || cfg.piperVoice;
+    cfg.voice = $("voice").value;
+    cfg.oaVoice = $("oaVoice").value;
+    cfg.apiKey = $("apiKey").value.trim();
+    cfg.rate = +$("rate").value;
+    cfg.pitch = +$("pitch").value;
+    cfg.text = $("text").value;
+    $("rv").textContent = cfg.rate.toFixed(1);
+    $("pv").textContent = cfg.pitch.toFixed(1);
+    save();
+  }
+
+  function showEngine() {
+    const e = $("engine").value;
+    $("langBox").hidden = e !== "piper";
+    $("piperBox").hidden = e !== "piper";
+    $("voiceBox").hidden = e !== "local";
+    $("pitchBox").hidden = e !== "local";
+    $("keyBox").hidden = e !== "openai";
+    $("oaVoiceBox").hidden = e !== "openai";
+    $("download").hidden = e === "local";
+    $("download").textContent = e === "piper" ? "⬇ WAV olarak indir" : "⬇ MP3 olarak indir";
+    $("clearCache").hidden = e !== "piper";
+    $("engNote").textContent = NOTES[e];
+  }
+
+  function updateCount() {
+    const n = $("text").value.length;
+    $("count").textContent = n.toLocaleString("tr-TR") + " karakter";
+    const words = ($("text").value.trim().match(/\S+/g) || []).length;
+    $("eta").textContent = words ? "≈ " + Math.max(1, Math.round(words / (150 * cfg.rate))) + " dk" : "";
+  }
+
+  function fillVoices() {
+    const list = (window.speechSynthesis ? speechSynthesis.getVoices() : []).slice()
+      .sort((a, b) => (b.lang.startsWith("tr") - a.lang.startsWith("tr")) || a.name.localeCompare(b.name));
+    if (!list.length) {
+      $("voice").innerHTML = '<option value="">Varsayılan Cihaz Sesi</option>';
+      return;
+    }
+    $("voice").innerHTML = list.map(v => `<option value="${v.name.replace(/"/g, "&quot;")}">${v.name} (${v.lang})</option>`).join("");
+    $("voice").value = list.some(v => v.name === cfg.voice) ? cfg.voice : list[0].name;
+  }
+
+  function chunk(text, max) {
+    const parts = text.replace(/\r/g, "").match(/[^.!?…\n]+[.!?…]*\s*|\n+/g) || [text];
+    const out = [];
+    let cur = "";
+    const push = () => { if (cur.trim()) out.push(cur.trim()); cur = ""; };
+    for (let p of parts) {
+      while (p.length > max) {
+        let cut = p.lastIndexOf(" ", max);
+        if (cut < max * 0.5) cut = max;
+        push();
+        out.push(p.slice(0, cut).trim());
+        p = p.slice(cut);
+      }
+      if ((cur + p).length > max) push();
+      cur += p;
+    }
+    push();
+    return out.filter(Boolean);
+  }
+
+  const maxLen = e => e === "openai" ? 3000 : e === "piper" ? 260 : 250;
+
+  // --- Doğrudan ONNX + Phonemizer Tabanlı Piper Nöral Motoru (JSON.parse hatasını önler) ---
+  let ortLib = null;
+  let phonemizerFn = null;
+  const loadedModels = new Map();
+
+  async function ensureOrt() {
+    if (ortLib) return ortLib;
+    const urls = [
+      "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.mjs",
+      "https://esm.sh/onnxruntime-web@1.19.2"
+    ];
+    for (const u of urls) {
+      try {
+        const m = await import(u);
+        ortLib = m.InferenceSession ? m : (m.default || m);
+        if (ortLib && ortLib.InferenceSession) {
+          ortLib.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/";
+          return ortLib;
+        }
+      } catch (_) {}
+    }
+    throw new Error("ONNX Runtime motoru yüklenemedi. İnternet bağlantınızı kontrol edin.");
+  }
+
+  async function ensurePhonemizer() {
+    if (phonemizerFn) return phonemizerFn;
+    const urls = [
+      "https://esm.sh/phonemizer@1.2.1",
+      "https://cdn.jsdelivr.net/npm/phonemizer@1.2.1/+esm"
+    ];
+    for (const u of urls) {
+      try {
+        const m = await import(u);
+        const fn = m.phonemize || (m.default && m.default.phonemize) || m.default;
+        if (typeof fn === "function") {
+          phonemizerFn = fn;
+          return phonemizerFn;
+        }
+      } catch (_) {}
+    }
+    throw new Error("Fonem (sesletim) modülü yüklenemedi.");
+  }
+
+  async function fetchCachedBytes(url, label, onProgress) {
+    let cacheBox = null;
+    try {
+      if ("caches" in window) cacheBox = await caches.open("piper-neural-models-v1");
+    } catch (_) {}
+
+    if (cacheBox) {
+      try {
+        const hit = await cacheBox.match(url);
+        if (hit && hit.ok) {
+          const buf = await hit.arrayBuffer();
+          if (buf.byteLength > 100) return buf;
+        }
+      } catch (_) {}
+    }
+
+    const res = await fetch(url, { mode: "cors", credentials: "omit" });
+    if (!res.ok) throw new Error(`${label} indirilemedi (HTTP ${res.status}).`);
+
+    const contentType = (res.headers.get("content-type") || "").toLowerCase();
+    if (url.endsWith(".json") && contentType.includes("text/html")) {
+      throw new Error("Model yapılandırması yerine HTML sayfası döndü (ağ engeli veya yönlendirme).");
+    }
+
+    const total = +(res.headers.get("content-length") || 0);
+    if (!res.body || !total) {
+      const buf = await res.arrayBuffer();
+      if (cacheBox) {
+        try { await cacheBox.put(url, new Response(buf.slice(0))); } catch (_) {}
+      }
+      return buf;
+    }
+
+    const reader = res.body.getReader();
+    const chunks = [];
+    let received = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.byteLength;
+      if (onProgress) onProgress(received, total);
+    }
+
+    const out = new Uint8Array(received);
+    let offset = 0;
+    for (const c of chunks) {
+      out.set(c, offset);
+      offset += c.byteLength;
+    }
+    const buf = out.buffer;
+    if (cacheBox) {
+      try { await cacheBox.put(url, new Response(buf.slice(0))); } catch (_) {}
+    }
+    return buf;
+  }
+
+  function findModelMeta(voiceId) {
+    for (const arr of Object.values(PIPER_MODELS)) {
+      const found = arr.find(m => m.id === voiceId);
+      if (found) return found;
+    }
+    return PIPER_MODELS.tr[0];
+  }
+
+  async function loadPiperModel(voiceId) {
+    if (loadedModels.has(voiceId)) return loadedModels.get(voiceId);
+    const meta = findModelMeta(voiceId);
+    const ort = await ensureOrt();
+
+    say("Ses yapılandırması alınıyor…");
+    const jsonBuf = await fetchCachedBytes(meta.json, "Model yapılandırması");
+    const jsonText = new TextDecoder("utf-8").decode(jsonBuf).trim();
+    if (!jsonText.startsWith("{")) {
+      throw new Error("Model yapılandırma dosyası geçersiz biçimde geldi. Önbelleği sıfırlayıp tekrar deneyin.");
+    }
+    const modelCfg = JSON.parse(jsonText);
+
+    say("Doğal ses modeli yükleniyor… (ilk seferde ~63 MB)");
+    const onnxBuf = await fetchCachedBytes(meta.onnx, "Ses modeli", (loaded, total) => {
+      const pct = Math.min(100, Math.round((loaded * 100) / total));
+      say(`Doğal ses modeli indiriliyor… %${pct}`);
+    });
+
+    say("Yapay zekâ ses motoru başlatılıyor…");
+    const session = await ort.InferenceSession.create(onnxBuf, {
+      executionProviders: ["wasm"]
+    });
+
+    const entry = { session, modelCfg, ort };
+    loadedModels.set(voiceId, entry);
+    return entry;
+  }
+
+  function float32ToWavBlob(samples, sampleRate) {
+    const numSamples = samples.length;
+    const buffer = new ArrayBuffer(44 + numSamples * 2);
+    const view = new DataView(buffer);
+    const writeStr = (off, str) => {
+      for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+    };
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + numSamples * 2, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, numSamples * 2, true);
+
+    let offset = 44;
+    for (let i = 0; i < numSamples; i++) {
+      let s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      offset += 2;
+    }
+    return new Blob([buffer], { type: "audio/wav" });
+  }
+
+  async function synthesizePiperBlob(text) {
+    const key = ["piper", cfg.piperVoice, cfg.rate, text].join("|");
+    if (audioCache.has(key)) return audioCache.get(key);
+
+    const { session, modelCfg, ort } = await loadPiperModel(cfg.piperVoice);
+    const phonemize = await ensurePhonemizer();
+
+    const espeakVoice = (modelCfg.espeak && modelCfg.espeak.voice) || "tr";
+    const rawPhonemes = await phonemize(text, espeakVoice);
+    const ipaLine = Array.isArray(rawPhonemes) ? rawPhonemes.join(" ") : String(rawPhonemes || "");
+    const normalized = ipaLine.normalize("NFD");
+
+    const idMap = modelCfg.phoneme_id_map || {};
+    const bos = idMap["^"] ? idMap["^"][0] : 1;
+    const eos = idMap["$"] ? idMap["$"][0] : 2;
+    const pad = idMap["_"] ? idMap["_"][0] : 0;
+
+    const ids = [bos, pad];
+    for (const ch of normalized) {
+      const mapped = idMap[ch];
+      if (mapped && mapped.length) {
+        for (const id of mapped) {
+          ids.push(id);
+          ids.push(pad);
+        }
+      }
+    }
+    ids.push(eos);
+
+    const inputIds = BigInt64Array.from(ids.map(n => BigInt(n)));
+    const inputLengths = BigInt64Array.from([BigInt(ids.length)]);
+
+    const inf = modelCfg.inference || {};
+    const noiseScale = inf.noise_scale ?? 0.667;
+    const baseLengthScale = inf.length_scale ?? 1.0;
+    const noiseW = inf.noise_w ?? 0.8;
+    const lengthScale = baseLengthScale / Math.max(0.5, Math.min(2.0, cfg.rate));
+
+    const feeds = {
+      input: new ort.Tensor("int64", inputIds, [1, ids.length]),
+      input_lengths: new ort.Tensor("int64", inputLengths, [1]),
+      scales: new ort.Tensor("float32", Float32Array.from([noiseScale, lengthScale, noiseW]), [3])
+    };
+
+    if (session.inputNames && session.inputNames.includes("sid")) {
+      feeds.sid = new ort.Tensor("int64", BigInt64Array.from([0n]), [1]);
+    }
+
+    const results = await session.run(feeds);
+    const outName = session.outputNames[0];
+    const audioTensor = results[outName];
+    const sampleRate = (modelCfg.audio && modelCfg.audio.sample_rate) || 22050;
+    const blob = float32ToWavBlob(audioTensor.data, sampleRate);
+    audioCache.set(key, blob);
+    return blob;
+  }
+
+  function playLocal(text) {
+    return new Promise((resolve, reject) => {
+      if (!window.speechSynthesis) return reject(new Error("Bu tarayıcı cihaz sesini desteklemiyor."));
+      curResolve = resolve;
+      const u = new SpeechSynthesisUtterance(text);
+      const v = speechSynthesis.getVoices().find(v => v.name === cfg.voice);
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "tr-TR";
+      u.rate = cfg.rate;
+      u.pitch = cfg.pitch;
+      u.onend = () => { curResolve = null; resolve(); };
+      u.onerror = e => {
+        curResolve = null;
+        if (e.error === "interrupted" || e.error === "canceled") resolve();
+        else reject(new Error("Cihaz sesi hatası: " + e.error));
+      };
+      speechSynthesis.speak(u);
+    });
+  }
+
+  function playUrl(url, rate, errMsg) {
+    return new Promise((resolve, reject) => {
+      curResolve = resolve;
+      audio.onended = () => { curResolve = null; resolve(); };
+      audio.onerror = () => { curResolve = null; reject(new Error(errMsg)); };
+      audio.defaultPlaybackRate = rate;
+      audio.src = url;
+      audio.playbackRate = rate;
+      audio.play().catch(e => {
+        curResolve = null;
+        reject(new Error(errMsg + " (" + e.name + ")"));
+      });
+    });
+  }
+
+  async function openaiBlob(t) {
+    const key = [cfg.oaVoice, cfg.rate, t].join("|");
+    if (audioCache.has(key)) return audioCache.get(key);
+    const r = await fetch("https://api.openai.com/v1/audio/speech", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + cfg.apiKey },
+      body: JSON.stringify({
+        model: "gpt-4o-mini-tts",
+        voice: cfg.oaVoice,
+        input: t,
+        response_format: "mp3",
+        speed: Math.min(4, Math.max(0.25, cfg.rate))
+      })
+    });
+    if (!r.ok) throw new Error(r.status === 401 ? "OpenAI API anahtarı geçersiz." : "OpenAI hatası " + r.status);
+    const b = await r.blob();
+    audioCache.set(key, b);
+    return b;
+  }
+
+  async function mergeWav(blobs) {
+    const bufs = await Promise.all(blobs.map(b => b.arrayBuffer()));
+    const pcm = [];
+    let fmt = null;
+    for (const buf of bufs) {
+      const v = new DataView(buf);
+      let p = 12;
+      while (p + 8 <= buf.byteLength) {
+        const id = String.fromCharCode(v.getUint8(p), v.getUint8(p + 1), v.getUint8(p + 2), v.getUint8(p + 3));
+        let size = v.getUint32(p + 4, true);
+        if (id === "fmt ") { if (!fmt) fmt = buf.slice(p + 8, p + 8 + size); }
+        else if (id === "data") {
+          if (p + 8 + size > buf.byteLength) size = buf.byteLength - (p + 8);
+          pcm.push(new Uint8Array(buf, p + 8, size));
+          break;
+        }
+        p += 8 + size + (size & 1);
+      }
+    }
+    if (!fmt || !pcm.length) throw new Error("WAV dosyaları birleştirilemedi.");
+    const total = pcm.reduce((n, a) => n + a.length, 0), fl = fmt.byteLength, hl = 28 + fl;
+    const out = new Uint8Array(hl + total), dv = new DataView(out.buffer);
+    const w = (o, str) => { for (let i = 0; i < str.length; i++) out[o + i] = str.charCodeAt(i); };
+    w(0, "RIFF"); dv.setUint32(4, hl - 8 + total, true); w(8, "WAVE"); w(12, "fmt "); dv.setUint32(16, fl, true);
+    out.set(new Uint8Array(fmt), 20); w(20 + fl, "data"); dv.setUint32(24 + fl, total, true);
+    let o = hl;
+    for (const a of pcm) { out.set(a, o); o += a.length; }
+    return new Blob([out], { type: "audio/wav" });
+  }
+
+  function setBusy(b) {
+    playing = b;
+    if (!b) paused = false;
+    $("play").disabled = b;
+    $("stop").disabled = !b;
+    $("pause").disabled = !b;
+    $("pause").textContent = "⏸ Duraklat";
+  }
+
+  function halt() {
+    token++;
+    audio.onended = audio.onerror = null;
+    audio.pause();
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (curResolve) { const r = curResolve; curResolve = null; r(); }
+  }
+
+  async function run() {
+    readUI();
+    const text = cfg.text.trim();
+    if (!text) return say("Önce bir metin girin.", "err");
+    if (cfg.engine === "openai" && !cfg.apiKey) return say("OpenAI için API anahtarı gerekli.", "err");
+    halt();
+    const my = token;
+    const parts = chunk(text, maxLen(cfg.engine));
+    setBusy(true);
+    $("prog").style.width = "0";
+
+    try {
+      if (cfg.engine === "piper") {
+        say("Doğal ses hazırlanıyor…");
+        let nextPromise = synthesizePiperBlob(parts[0]);
+        for (let i = 0; i < parts.length; i++) {
+          const blob = await nextPromise;
+          if (my !== token) return;
+          nextPromise = i + 1 < parts.length ? synthesizePiperBlob(parts[i + 1]) : null;
+          if (nextPromise) nextPromise.catch(() => {});
+          say(`Doğal insan sesiyle okunuyor… (${i + 1}/${parts.length})`);
+          setLive(parts[i], `Piper Nöral Ses • Bölüm ${i + 1}/${parts.length}`);
+          $("prog").style.width = (i / parts.length * 100) + "%";
+          const u = URL.createObjectURL(blob);
+          try {
+            await playUrl(u, 1, "Ses çalınamadı.");
+          } finally {
+            URL.revokeObjectURL(u);
+          }
+        }
+      } else {
+        for (let i = 0; i < parts.length; i++) {
+          if (my !== token) return;
+          $("prog").style.width = (i / parts.length * 100) + "%";
+          setLive(parts[i], `Bölüm ${i + 1}/${parts.length}`);
+          if (cfg.engine === "local") {
+            say(`Cihaz sesiyle okunuyor… (${i + 1}/${parts.length})`);
+            await playLocal(parts[i]);
+          } else {
+            say(`OpenAI sesi hazırlanıyor… (${i + 1}/${parts.length})`);
+            const b = await openaiBlob(parts[i]);
+            if (my !== token) return;
+            say(`Okunuyor… (${i + 1}/${parts.length})`);
+            const u = URL.createObjectURL(b);
+            try { await playUrl(u, 1, "Ses çalınamadı."); } finally { URL.revokeObjectURL(u); }
+          }
+        }
+      }
+
+      if (my === token) {
+        $("prog").style.width = "100%";
+        setLive("");
+        say("Bitti.", "ok");
+        setBusy(false);
+      }
+    } catch (e) {
+      if (my === token) {
+        setLive("");
+        say("Hata: " + e.message, "err");
+        setBusy(false);
+      }
+    }
+  }
+
+  async function download() {
+    readUI();
+    const text = cfg.text.trim();
+    if (!text) return say("Önce bir metin girin.", "err");
+    const piper = cfg.engine === "piper";
+    if (!piper && !cfg.apiKey) return say("OpenAI için API anahtarı gerekli.", "err");
+    $("download").disabled = true;
+    try {
+      const parts = chunk(text, piper ? 260 : 3000);
+      const blobs = [];
+      for (let i = 0; i < parts.length; i++) {
+        say(`${piper ? "WAV" : "MP3"} hazırlanıyor… (${i + 1}/${parts.length})`);
+        blobs.push(await (piper ? synthesizePiperBlob(parts[i]) : openaiBlob(parts[i])));
+      }
+      const out = piper ? await mergeWav(blobs) : new Blob(blobs, { type: "audio/mpeg" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(out);
+      a.download = piper ? "dogal_ses.wav" : "dogal_ses.mp3";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      say((piper ? "WAV" : "MP3") + " indirildi.", "ok");
+    } catch (e) {
+      say("İndirme hatası: " + e.message, "err");
+    }
+    $("download").disabled = false;
+  }
+
+  $("play").onclick = run;
+  $("stop").onclick = () => { halt(); setBusy(false); setLive(""); say("Durduruldu."); };
+  $("pause").onclick = () => {
+    if (!playing) return;
+    const useAudio = cfg.engine !== "local";
+    if (!paused) {
+      if (useAudio) audio.pause();
+      else if (window.speechSynthesis) speechSynthesis.pause();
+      paused = true;
+      $("pause").textContent = "▶ Devam";
+      say("Duraklatıldı.");
+    } else {
+      if (useAudio) audio.play().catch(() => {});
+      else if (window.speechSynthesis) speechSynthesis.resume();
+      paused = false;
+      $("pause").textContent = "⏸ Duraklat";
+      say("Okunuyor…");
+    }
+  };
+  $("download").onclick = download;
+  $("clearCache").onclick = async () => {
+    try {
+      loadedModels.clear();
+      audioCache.clear();
+      if ("caches" in window) await caches.delete("piper-neural-models-v1");
+      say("Model önbelleği temizlendi. Tekrar Oku'ya basınca temiz indirilecek.", "ok");
+    } catch (e) {
+      say("Önbellek temizlenemedi: " + e.message, "err");
+    }
+  };
+  $("clear").onclick = () => { $("text").value = ""; readUI(); updateCount(); setLive(""); $("text").focus(); };
+  $("paste").onclick = async () => {
+    try {
+      $("text").value = await navigator.clipboard.readText();
+      readUI();
+      updateCount();
+      say("Panodan yapıştırıldı.");
+    } catch (_) {
+      say("Pano okunamadı. Metin alanına uzun basıp yapıştırın.", "err");
+    }
+  };
+  $("file").onclick = () => $("fileIn").click();
+  $("fileIn").onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    $("text").value = await f.text();
+    readUI();
+    updateCount();
+    say(f.name + " yüklendi.");
+    e.target.value = "";
+  };
+
+  ["engine", "lang", "piperVoice", "voice", "oaVoice", "apiKey", "rate", "pitch"].forEach(id => {
+    $(id).addEventListener("input", () => {
+      readUI();
+      if (id === "lang") fillPiperList();
+      showEngine();
+      updateCount();
+    });
+  });
+
+  $("text").addEventListener("input", () => { readUI(); updateCount(); });
+  window.addEventListener("pagehide", halt);
+
+  $("engine").value = cfg.engine;
+  $("lang").value = cfg.lang;
+  $("oaVoice").value = cfg.oaVoice;
+  $("apiKey").value = cfg.apiKey;
+  $("rate").value = cfg.rate;
+  $("pitch").value = cfg.pitch;
+  $("text").value = cfg.text;
+  fillPiperList();
+  $("piperVoice").value = cfg.piperVoice;
+  fillVoices();
+  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = fillVoices;
+  setTimeout(fillVoices, 700);
+  readUI();
+  showEngine();
+  updateCount();
+})();
+</script>
+</body>
+</html>
