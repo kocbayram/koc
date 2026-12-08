@@ -418,14 +418,72 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     $("liveText").textContent = text;
   }
 
+  const CATALOG_BASE = "https://huggingface.co/rhasspy/piper-voices/resolve/main/";
+  const extraMetas = new Map();
+  let catalog = null, catalogTried = false;
+
+  async function loadCatalog() {
+    if (catalog) return catalog;
+    try {
+      const r = await fetch(CATALOG_BASE + "voices.json", { mode: "cors", credentials: "omit" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      if (j && typeof j === "object") catalog = j;
+    } catch (_) {}
+    return catalog || {};
+  }
+
+  function metaFromCatalog(key, entry) {
+    const files = Object.keys((entry && entry.files) || {});
+    const onnx = files.find(f => f.endsWith(".onnx"));
+    const json = files.find(f => f.endsWith(".onnx.json"));
+    if (!onnx || !json) return null;
+    const lang = entry.language || {};
+    const size = entry.files[onnx] && entry.files[onnx].size_bytes;
+    const mb = size ? Math.round(size / 1e6) : 0;
+    return {
+      id: key,
+      family: lang.family || key.split("_")[0],
+      label: `${entry.name || key} — ${lang.name_native || lang.code || ""} • ${entry.quality || ""}${mb ? " • ~" + mb + " MB" : ""} (katalog)`,
+      gender: "unknown",
+      onnx: CATALOG_BASE + onnx,
+      json: CATALOG_BASE + json,
+      baseVoice: key,
+      size: size || 0,
+      pitchSemitones: 0, formantShift: 1.0, rateFactor: 1.0, noiseBoost: 0.0
+    };
+  }
+
+  async function refreshCatalog() {
+    if (catalogTried) return;
+    catalogTried = true;
+    const c = await loadCatalog();
+    let n = 0;
+    for (const [key, entry] of Object.entries(c)) {
+      const m = metaFromCatalog(key, entry);
+      if (m) { extraMetas.set(key, m); n++; }
+    }
+    if (n) { fillPiperList(); $("piperVoice").value = cfg.piperVoice; readUI(); }
+    else catalogTried = false;
+  }
+
+  function currentPiperList() {
+    const base = (PIPER_MODELS[cfg.lang] || PIPER_MODELS.tr).slice();
+    const known = new Set(base.map(m => m.id));
+    const extra = [...extraMetas.values()].filter(m => m.family === cfg.lang && !known.has(m.id))
+      .sort((a, b) => a.label.localeCompare(b.label));
+    return base.concat(extra);
+  }
+
   function fillPiperList() {
-    const list = PIPER_MODELS[cfg.lang] || PIPER_MODELS.tr;
+    const list = currentPiperList();
     $("piperVoice").innerHTML = list.map(m => `<option value="${m.id}">${m.label}</option>`).join("");
     $("piperVoice").value = list.some(m => m.id === cfg.piperVoice) ? cfg.piperVoice : list[0].id;
     cfg.piperVoice = $("piperVoice").value;
   }
 
   function findModelMeta(voiceId) {
+    if (extraMetas.has(voiceId)) return extraMetas.get(voiceId);
     for (const arr of Object.values(PIPER_MODELS)) {
       const found = arr.find(m => m.id === voiceId);
       if (found) return found;
@@ -690,7 +748,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     }
 
     const res = await fetch(url, { mode: "cors", credentials: "omit" });
-    if (!res.ok) throw new Error(`${label} indirilemedi (HTTP ${res.status}).`);
+    if (!res.ok) throw new Error(`${label} indirilemedi (HTTP ${res.status}): ${url}`);
 
     const total = +(res.headers.get("content-length") || 0) || expected || 0;
     let blob;
@@ -722,7 +780,16 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
 
     curStep = "Model yapılandırması indirme";
     say("Ses yapılandırması alınıyor…");
-    const jsonBuf = await fetchCachedBytes(meta.json, "Model yapılandırması");
+    let jsonBuf;
+    try {
+      jsonBuf = await fetchCachedBytes(meta.json, "Model yapılandırması");
+    } catch (e) {
+      const c = await loadCatalog();
+      const alt = c[meta.baseVoice] && metaFromCatalog(meta.baseVoice, c[meta.baseVoice]);
+      if (!alt) throw new Error(`"${meta.baseVoice}" sesi Piper kataloğunda bulunamadı. Başka bir ses seçin. (${e.message})`);
+      meta = { ...meta, onnx: alt.onnx, json: alt.json, size: alt.size };
+      jsonBuf = await fetchCachedBytes(meta.json, "Model yapılandırması");
+    }
     const jsonText = new TextDecoder("utf-8").decode(jsonBuf).trim();
     if (!jsonText.startsWith("{")) {
       throw new Error("Model yapılandırma dosyası geçersiz biçimde geldi.");
@@ -734,7 +801,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     const onnxBuf = await fetchCachedBytes(meta.onnx, "Ses modeli", (loaded, total) => {
       const pct = Math.min(99, Math.round((loaded * 100) / total));
       say(`Doğal ses modeli indiriliyor… %${pct}`);
-    }, 63200000);
+    }, meta.size || 63200000);
     if (onnxBuf.byteLength < 5000000) {
       try { if ("caches" in window) await caches.delete("piper-neural-models-v2"); } catch (_) {}
       throw new Error("Model dosyası eksik veya bozuk geldi (" + onnxBuf.byteLength + " bayt). Sayfayı yenileyip tekrar deneyin.");
@@ -1177,6 +1244,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
       readUI();
       if (id === "lang") fillPiperList();
       showEngine();
+      if ($("engine").value === "piper") refreshCatalog();
       updateCount();
     });
   });
@@ -1199,6 +1267,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
   readUI();
   showEngine();
   updateCount();
+  if (cfg.engine === "piper") refreshCatalog();
 })();
 </script>
 </body>
