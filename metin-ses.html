@@ -154,7 +154,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
   try { cfg = { ...DEF, ...JSON.parse(localStorage.getItem("msd_cfg9") || "{}") }; } catch (_) {}
 
   const NOTES = {
-    piper: "Piper'ın üç Türkçe sesinin (DFKI, Fahrettin, Fettah) üçü de erkek sesidir; Türkçe kadın Piper sesi yoktur. Kadın sesi için Google sesini ya da OpenAI sesini (nova, shimmer, coral, sage) seçin. Diğer dillerde kadın sesleri vardır.",
+    piper: "Piper'ın resmî kataloğundaki iki Türkçe sesin (DFKI, Fettah) ikisi de erkek sesidir; Türkçe kadın Piper sesi yoktur. Kadın sesi için Google sesini ya da OpenAI sesini (nova, shimmer, coral, sage) seçin. Diğer dillerde kadın sesleri vardır.",
     google: "Google'ın herkese açık konuşma servisini kullanır; Türkçede ses kadın sesidir. Ücretsiz ve anahtarsızdır, internet gerekir. Resmî bir ürün değildir, değişirse çalışmayabilir. Bu motorda indirme yoktur.",
     openai: "Metin OpenAI'a gönderilir ve kullanım ücretlidir. En yüksek doğallık ve doğrudan MP3 indirme sunar; anahtar yalnızca tarayıcıda saklanır.",
     local: "Cihazınızdaki veya tarayıcınızdaki yerleşik ses sentezleyiciyi kullanır. Daha doğal ses için cihazınızın Metin Okuma ayarlarından yüksek kaliteli Türkçe ses paketini seçebilirsiniz."
@@ -170,18 +170,6 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
         baseVoice: "tr_TR-dfki-medium",
-        pitchSemitones: 0,
-        formantShift: 1.0,
-        rateFactor: 1.0,
-        noiseBoost: 0.0
-      },
-      {
-        id: "tr_TR-fahrettin-medium",
-        label: "Erkek — Fahrettin (~63 MB)",
-        gender: "male",
-        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx.json",
-        baseVoice: "tr_TR-fahrettin-medium",
         pitchSemitones: 0,
         formantShift: 1.0,
         rateFactor: 1.0,
