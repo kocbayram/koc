@@ -44,6 +44,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
 .bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .25s}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.errbox{margin:6px 0 10px;font-size:.85rem;color:var(--mut)}
+.errbox pre{white-space:pre-wrap;word-break:break-word;font-size:.72rem;max-height:220px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
 </style>
 </head>
 <body>
@@ -68,6 +70,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
 
   <section class="card" aria-label="Oynatma">
     <p id="status" role="status" aria-live="polite"></p>
+    <details id="errBox" hidden class="errbox"><summary>Hata / uyarı ayrıntısı (bana göndermek için kopyalayın)</summary><pre id="errText"></pre><button id="errCopy" type="button">Kopyala</button></details>
     <div class="row" style="margin-top:0">
       <button id="play" class="primary" type="button">▶ Oku</button>
       <button id="pause" type="button" disabled>⏸ Duraklat</button>
@@ -85,6 +88,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
       <label class="full">Ses motoru
         <select id="engine">
           <option value="piper">Piper Nöral Yapay Zekâ Sesi — ücretsiz, anahtarsız, gerçek insan sesi (WAV indirir)</option>
+          <option value="google">Google Sesi (Türkçe kadın sesi) — ücretsiz, anahtarsız, internet gerekir</option>
           <option value="openai">OpenAI TTS Sesi — stüdyo kalitesinde insan sesi, API anahtarı gerekir (MP3 indirir)</option>
           <option value="local">Cihaz / Sistem Sesi — internet gerektirmez (cihaza göre değişir)</option>
         </select>
@@ -103,7 +107,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         </select>
       </label>
 
-      <label id="piperBox">Ses seçimi (Kadın / Erkek)
+      <label id="piperBox">Ses seçimi
         <select id="piperVoice"></select>
       </label>
 
@@ -116,8 +120,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
       </label>
       <label id="oaVoiceBox" hidden>OpenAI sesi
         <select id="oaVoice">
-          <option>nova</option><option>shimmer</option><option>alloy</option><option>coral</option>
-          <option>sage</option><option>onyx</option><option>echo</option><option>fable</option><option>ash</option>
+          <option value="nova">nova (kadın)</option><option value="shimmer">shimmer (kadın)</option><option value="coral">coral (kadın)</option><option value="sage">sage (kadın)</option>
+          <option value="alloy">alloy (nötr)</option><option value="onyx">onyx (erkek)</option><option value="echo">echo (erkek)</option><option value="fable">fable (erkek)</option><option value="ash">ash (erkek)</option>
         </select>
       </label>
 
@@ -147,10 +151,11 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     text: ""
   };
   let cfg = { ...DEF };
-  try { cfg = { ...DEF, ...JSON.parse(localStorage.getItem("msd_cfg8") || "{}") }; } catch (_) {}
+  try { cfg = { ...DEF, ...JSON.parse(localStorage.getItem("msd_cfg9") || "{}") }; } catch (_) {}
 
   const NOTES = {
-    piper: "Not: Resmi Piper deposunda Türkçe için yalnızca tek bir ONNX modeli (tr_TR-dfki-medium) bulunur. Farklı kadın/erkek ses profillerinde ses tınısı ve formanttaki kayma doğrudan Web Audio / WAV sentezine işlenir.",
+    piper: "Piper'ın üç Türkçe sesinin (DFKI, Fahrettin, Fettah) üçü de erkek sesidir; Türkçe kadın Piper sesi yoktur. Kadın sesi için Google sesini ya da OpenAI sesini (nova, shimmer, coral, sage) seçin. Diğer dillerde kadın sesleri vardır.",
+    google: "Google'ın herkese açık konuşma servisini kullanır; Türkçede ses kadın sesidir. Ücretsiz ve anahtarsızdır, internet gerekir. Resmî bir ürün değildir, değişirse çalışmayabilir. Bu motorda indirme yoktur.",
     openai: "Metin OpenAI'a gönderilir ve kullanım ücretlidir. En yüksek doğallık ve doğrudan MP3 indirme sunar; anahtar yalnızca tarayıcıda saklanır.",
     local: "Cihazınızdaki veya tarayıcınızdaki yerleşik ses sentezleyiciyi kullanır. Daha doğal ses için cihazınızın Metin Okuma ayarlarından yüksek kaliteli Türkçe ses paketini seçebilirsiniz."
   };
@@ -160,8 +165,8 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     tr: [
       {
         id: "tr_TR-dfki-medium",
-        label: "Kadın — DFKI Nöral (Doğal Kadın Sesi, ~63 MB)",
-        gender: "female",
+        label: "Erkek — DFKI (~63 MB)",
+        gender: "male",
         onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
         json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
         baseVoice: "tr_TR-dfki-medium",
@@ -171,64 +176,28 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         noiseBoost: 0.0
       },
       {
-        id: "tr_TR-dfki-female-bright",
-        label: "Kadın — İnce & Parlak Ton (+3 Yarım Ton)",
-        gender: "female",
-        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
-        baseVoice: "tr_TR-dfki-medium",
-        pitchSemitones: 3,
-        formantShift: 1.08,
-        rateFactor: 1.02,
-        noiseBoost: -0.04
-      },
-      {
-        id: "tr_TR-dfki-female-warm",
-        label: "Kadın — Sıcak & Yumuşak Ton (+1.5 Yarım Ton)",
-        gender: "female",
-        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
-        baseVoice: "tr_TR-dfki-medium",
-        pitchSemitones: 1.5,
-        formantShift: 1.04,
-        rateFactor: 0.96,
-        noiseBoost: -0.05
-      },
-      {
-        id: "tr_TR-male-deep",
-        label: "Erkek — Kalın & Tok Erkek Sesi (-5 Yarım Ton)",
+        id: "tr_TR-fahrettin-medium",
+        label: "Erkek — Fahrettin (~63 MB)",
         gender: "male",
-        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
-        baseVoice: "tr_TR-dfki-medium",
-        pitchSemitones: -5,
-        formantShift: 0.84,
-        rateFactor: 0.96,
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx.json",
+        baseVoice: "tr_TR-fahrettin-medium",
+        pitchSemitones: 0,
+        formantShift: 1.0,
+        rateFactor: 1.0,
         noiseBoost: 0.0
       },
       {
-        id: "tr_TR-male-baritone",
-        label: "Erkek — Bariton Erkek Sesi (-3.5 Yarım Ton)",
+        id: "tr_TR-fettah-medium",
+        label: "Erkek — Fettah (~63 MB)",
         gender: "male",
-        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
-        baseVoice: "tr_TR-dfki-medium",
-        pitchSemitones: -3.5,
-        formantShift: 0.88,
-        rateFactor: 0.98,
-        noiseBoost: -0.02
-      },
-      {
-        id: "tr_TR-male-narrator",
-        label: "Erkek — Sakin Anlatıcı Sesi (-6 Yarım Ton)",
-        gender: "male",
-        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json",
-        baseVoice: "tr_TR-dfki-medium",
-        pitchSemitones: -6,
-        formantShift: 0.81,
-        rateFactor: 0.93,
-        noiseBoost: -0.04
+        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fettah/medium/tr_TR-fettah-medium.onnx",
+        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fettah/medium/tr_TR-fettah-medium.onnx.json",
+        baseVoice: "tr_TR-fettah-medium",
+        pitchSemitones: 0,
+        formantShift: 1.0,
+        rateFactor: 1.0,
+        noiseBoost: 0.0
       }
     ],
     en: [
@@ -423,18 +392,6 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
         formantShift: 1.0,
         rateFactor: 1.0,
         noiseBoost: 0.0
-      },
-      {
-        id: "ar_JO-kareem-female-tone",
-        label: "Kadın (أنثى) — İnce Ton (+4 Yarım Ton)",
-        gender: "female",
-        onnx: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx",
-        json: "https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx.json",
-        baseVoice: "ar_JO-kareem-medium",
-        pitchSemitones: 4,
-        formantShift: 1.12,
-        rateFactor: 1.02,
-        noiseBoost: -0.04
       }
     ]
   };
@@ -443,7 +400,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
   const audioCache = new Map();
 
   function save() {
-    try { localStorage.setItem("msd_cfg8", JSON.stringify(cfg)); } catch (_) {}
+    try { localStorage.setItem("msd_cfg9", JSON.stringify(cfg)); } catch (_) {}
   }
   function say(msg, kind) {
     const s = $("status");
@@ -493,13 +450,13 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
 
   function showEngine() {
     const e = $("engine").value;
-    $("langBox").hidden = e !== "piper";
+    $("langBox").hidden = e !== "piper" && e !== "google";
     $("piperBox").hidden = e !== "piper";
     $("voiceBox").hidden = e !== "local";
     $("pitchBox").hidden = e !== "local";
     $("keyBox").hidden = e !== "openai";
     $("oaVoiceBox").hidden = e !== "openai";
-    $("download").hidden = e === "local";
+    $("download").hidden = e === "local" || e === "google";
     $("download").textContent = e === "piper" ? "⬇ WAV olarak indir" : "⬇ MP3 olarak indir";
     $("clearCache").hidden = e !== "piper";
     $("engNote").textContent = NOTES[e];
@@ -543,48 +500,127 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     return out.filter(Boolean);
   }
 
-  const maxLen = e => e === "openai" ? 3000 : e === "piper" ? 260 : 250;
+  const maxLen = e => e === "openai" ? 3000 : e === "piper" ? 260 : e === "google" ? 180 : 250;
 
   let ortLib = null;
-  let phonemizerFn = null;
+  let phonemizeFactory = null, phBase = "";
+  let curStep = "";
   const loadedModels = new Map();
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const el = document.createElement("script");
+      el.src = src; el.async = true;
+      el.onload = () => resolve();
+      el.onerror = () => { el.remove(); reject(new Error("Betik yüklenemedi: " + src)); };
+      document.head.appendChild(el);
+    });
+  }
+
+  function showErr(e, note) {
+    const box = $("errBox");
+    $("errText").textContent =
+      (note ? note + "\n\n" : "") +
+      "Adım: " + (curStep || "-") + "\n" +
+      (e ? (e.name || "Error") + ": " + (e.message || e) + "\n" + (e.stack || "") + "\n" : "") +
+      "Tarayıcı: " + navigator.userAgent + "\nSayfa: " + location.href;
+    box.hidden = false;
+  }
+  function hideErr() { $("errBox").hidden = true; $("errBox").open = false; }
 
   async function ensureOrt() {
     if (ortLib) return ortLib;
-    const urls = [
-      "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.mjs",
-      "https://esm.sh/onnxruntime-web@1.19.2"
+    curStep = "ONNX Runtime yükleme";
+    const sources = [
+      "https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/",
+      "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/",
+      "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/"
     ];
-    for (const u of urls) {
+    let last = null;
+    for (const base of sources) {
       try {
-        const m = await import(u);
-        ortLib = m.InferenceSession ? m : (m.default || m);
-        if (ortLib && ortLib.InferenceSession) {
-          ortLib.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/";
-          return ortLib;
-        }
-      } catch (_) {}
+        if (!window.ort) await loadScript(base + "ort.min.js");
+        if (!window.ort || !window.ort.InferenceSession) throw new Error("ort nesnesi bulunamadı");
+        window.ort.env.wasm.wasmPaths = base;
+        window.ort.env.wasm.numThreads = 1;
+        window.ort.env.wasm.proxy = false;
+        ortLib = window.ort;
+        return ortLib;
+      } catch (e) { last = e; }
     }
-    throw new Error("ONNX Runtime motoru yüklenemedi. İnternet bağlantınızı kontrol edin.");
+    throw new Error("ONNX Runtime yüklenemedi: " + ((last && last.message) || "bilinmeyen hata"));
   }
 
-  async function ensurePhonemizer() {
-    if (phonemizerFn) return phonemizerFn;
-    const urls = [
-      "https://esm.sh/phonemizer@1.2.1",
-      "https://cdn.jsdelivr.net/npm/phonemizer@1.2.1/+esm"
+  async function ensurePhonemizerWasm() {
+    if (phonemizeFactory) return phonemizeFactory;
+    curStep = "Fonemleştirici (espeak-ng) yükleme";
+    const bases = [
+      "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/",
+      "https://unpkg.com/@diffusionstudio/piper-wasm@1.0.0/build/"
     ];
-    for (const u of urls) {
+    let last = null;
+    for (const base of bases) {
       try {
-        const m = await import(u);
-        const fn = m.phonemize || (m.default && m.default.phonemize) || m.default;
-        if (typeof fn === "function") {
-          phonemizerFn = fn;
-          return phonemizerFn;
-        }
-      } catch (_) {}
+        if (typeof window.createPiperPhonemize !== "function") await loadScript(base + "piper_phonemize.js");
+        if (typeof window.createPiperPhonemize !== "function") throw new Error("createPiperPhonemize bulunamadı");
+        phBase = base;
+        phonemizeFactory = window.createPiperPhonemize;
+        return phonemizeFactory;
+      } catch (e) { last = e; }
     }
-    return null;
+    throw last || new Error("Fonemleştirici yüklenemedi");
+  }
+
+  // Gerçek espeak-ng fonemleştirme (Piper modellerinin beklediği yöntem)
+  async function espeakIds(text, voice) {
+    const factory = await ensurePhonemizerWasm();
+    curStep = "Metni fonemlere çevirme (espeak-ng)";
+    const lines = [], errs = [];
+    const work = (async () => {
+      const mod = await factory({
+        print: d => { try { const j = JSON.parse(d); if (j && j.phoneme_ids) lines.push(j.phoneme_ids); } catch (_) {} },
+        printErr: d => errs.push(String(d)),
+        locateFile: u => u.endsWith(".wasm") ? phBase + "piper_phonemize.wasm"
+                       : u.endsWith(".data") ? phBase + "piper_phonemize.data" : u
+      });
+      try {
+        mod.callMain(["-l", voice, "--input", JSON.stringify([{ text }]), "--espeak_data", "/espeak-ng-data"]);
+      } catch (e) {
+        const m = String((e && e.message) || e);
+        if (!(e && e.status === 0) && !/exit\(0\)/.test(m)) throw e;
+      }
+    })();
+    let timer;
+    await Promise.race([work, new Promise((_, rej) => { timer = setTimeout(() => rej(new Error("Fonemleştirme zaman aşımına uğradı.")), 90000); })]);
+    clearTimeout(timer);
+    if (!lines.length) throw new Error("Fonemleştirici çıktı vermedi" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
+    return lines;
+  }
+
+  function idsFromIpa(ipa, modelCfg) {
+    const idMap = modelCfg.phoneme_id_map || {};
+    const bos = idMap["^"] ? idMap["^"][0] : 1;
+    const eos = idMap["$"] ? idMap["$"][0] : 2;
+    const pad = idMap["_"] ? idMap["_"][0] : 0;
+    const ids = [bos, pad];
+    for (const ch of String(ipa).normalize("NFD")) {
+      const mapped = idMap[ch];
+      if (mapped && mapped.length) for (const id of mapped) { ids.push(id); ids.push(pad); }
+    }
+    ids.push(eos);
+    return ids;
+  }
+
+  async function textToIdLines(text, modelCfg) {
+    const voice = (modelCfg.espeak && modelCfg.espeak.voice) || (cfg.lang === "tr" ? "tr" : "en-us");
+    try {
+      return await espeakIds(text, voice);
+    } catch (e) {
+      // Yedek: basit çevirici (kalite düşebilir)
+      showErr(e, "UYARI: espeak-ng fonemleştirici çalışmadı, basit yedek yöntem kullanıldı. Ses kalitesi düşük olabilir.");
+      const ipa = cfg.lang === "tr" ? turkishToIpa(text) : String(text).toLowerCase();
+      return [idsFromIpa(ipa, modelCfg)];
+    }
   }
 
   function turkishToIpa(input) {
@@ -639,35 +675,9 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     return out;
   }
 
-  async function textToPhonemeString(text, modelCfg, langCode) {
-    const rawLang = (langCode || cfg.lang || "tr").toLowerCase();
-    if (rawLang === "tr") {
-      return turkishToIpa(text);
-    }
-
-    try {
-      const phonemize = await ensurePhonemizer();
-      if (phonemize) {
-        const targetVoice = rawLang === "en" ? "en-us" : (modelCfg.espeak && modelCfg.espeak.voice) || "en-us";
-        const res = await phonemize(text, targetVoice);
-        const line = Array.isArray(res) ? res.join(" ") : String(res || "");
-        if (line.trim()) return line;
-      }
-    } catch (err) {
-      const msg = String((err && err.message) || err);
-      if (/invalid language identifier/i.test(msg)) {
-        return turkishToIpa(text);
-      }
-    }
-
-    return rawLang === "tr" ? turkishToIpa(text) : String(text || "").toLowerCase();
-  }
-
-  async function fetchCachedBytes(url, label, onProgress) {
+  async function fetchCachedBytes(url, label, onProgress, expected) {
     let cacheBox = null;
-    try {
-      if ("caches" in window) cacheBox = await caches.open("piper-neural-models-v1");
-    } catch (_) {}
+    try { if ("caches" in window) cacheBox = await caches.open("piper-neural-models-v2"); } catch (_) {}
 
     if (cacheBox) {
       try {
@@ -682,42 +692,27 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     const res = await fetch(url, { mode: "cors", credentials: "omit" });
     if (!res.ok) throw new Error(`${label} indirilemedi (HTTP ${res.status}).`);
 
-    const contentType = (res.headers.get("content-type") || "").toLowerCase();
-    if (url.endsWith(".json") && contentType.includes("text/html")) {
-      throw new Error("Model yapılandırması yerine HTML sayfası döndü.");
-    }
-
-    const total = +(res.headers.get("content-length") || 0);
-    if (!res.body || !total) {
-      const buf = await res.arrayBuffer();
-      if (cacheBox) {
-        try { await cacheBox.put(url, new Response(buf.slice(0))); } catch (_) {}
+    const total = +(res.headers.get("content-length") || 0) || expected || 0;
+    let blob;
+    if (res.body && onProgress && total) {
+      const reader = res.body.getReader();
+      const chunks = [];
+      let received = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.byteLength;
+        onProgress(received, total);
       }
-      return buf;
+      blob = new Blob(chunks);
+    } else {
+      blob = await res.blob();
     }
-
-    const reader = res.body.getReader();
-    const chunks = [];
-    let received = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      received += value.byteLength;
-      if (onProgress) onProgress(received, total);
+    if (cacheBox && blob.size > 100) {
+      try { await cacheBox.put(url, new Response(blob)); } catch (_) {}
     }
-
-    const out = new Uint8Array(received);
-    let offset = 0;
-    for (const c of chunks) {
-      out.set(c, offset);
-      offset += c.byteLength;
-    }
-    const buf = out.buffer;
-    if (cacheBox) {
-      try { await cacheBox.put(url, new Response(buf.slice(0))); } catch (_) {}
-    }
-    return buf;
+    return await blob.arrayBuffer();
   }
 
   async function loadPiperModel(meta) {
@@ -725,6 +720,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     if (loadedModels.has(cacheKey)) return loadedModels.get(cacheKey);
     const ort = await ensureOrt();
 
+    curStep = "Model yapılandırması indirme";
     say("Ses yapılandırması alınıyor…");
     const jsonBuf = await fetchCachedBytes(meta.json, "Model yapılandırması");
     const jsonText = new TextDecoder("utf-8").decode(jsonBuf).trim();
@@ -733,14 +729,20 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     }
     const modelCfg = JSON.parse(jsonText);
 
+    curStep = "Ses modeli indirme";
     say("Doğal ses modeli yükleniyor… (ilk seferde ~63 MB)");
     const onnxBuf = await fetchCachedBytes(meta.onnx, "Ses modeli", (loaded, total) => {
-      const pct = Math.min(100, Math.round((loaded * 100) / total));
+      const pct = Math.min(99, Math.round((loaded * 100) / total));
       say(`Doğal ses modeli indiriliyor… %${pct}`);
-    });
+    }, 63200000);
+    if (onnxBuf.byteLength < 5000000) {
+      try { if ("caches" in window) await caches.delete("piper-neural-models-v2"); } catch (_) {}
+      throw new Error("Model dosyası eksik veya bozuk geldi (" + onnxBuf.byteLength + " bayt). Sayfayı yenileyip tekrar deneyin.");
+    }
 
+    curStep = "Ses motoru (ONNX oturumu) başlatma";
     say("Yapay zekâ ses motoru başlatılıyor…");
-    const session = await ort.InferenceSession.create(onnxBuf, {
+    const session = await ort.InferenceSession.create(new Uint8Array(onnxBuf), {
       executionProviders: ["wasm"]
     });
 
@@ -865,35 +867,9 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     return new Blob([buffer], { type: "audio/wav" });
   }
 
-  async function synthesizePiperBlob(text) {
-    const meta = findModelMeta(cfg.piperVoice);
-    const key = ["piper", cfg.lang, meta.id, cfg.rate, text].join("|");
-    if (audioCache.has(key)) return audioCache.get(key);
-
-    const { session, modelCfg, ort } = await loadPiperModel(meta);
-    const ipaLine = await textToPhonemeString(text, modelCfg, cfg.lang);
-    const normalized = ipaLine.normalize("NFD");
-
-    const idMap = modelCfg.phoneme_id_map || {};
-    const bos = idMap["^"] ? idMap["^"][0] : 1;
-    const eos = idMap["$"] ? idMap["$"][0] : 2;
-    const pad = idMap["_"] ? idMap["_"][0] : 0;
-
-    const ids = [bos, pad];
-    for (const ch of normalized) {
-      const mapped = idMap[ch];
-      if (mapped && mapped.length) {
-        for (const id of mapped) {
-          ids.push(id);
-          ids.push(pad);
-        }
-      }
-    }
-    ids.push(eos);
-
-    const inputIds = BigInt64Array.from(ids.map(n => BigInt(n)));
-    const inputLengths = BigInt64Array.from([BigInt(ids.length)]);
-
+  async function runVits(entry, ids, meta) {
+    const { session, modelCfg, ort } = entry;
+    curStep = "Ses üretimi (çıkarım)";
     const inf = modelCfg.inference || {};
     const noiseScale = Math.max(0.2, (inf.noise_scale ?? 0.667) + (meta.noiseBoost || 0));
     const baseLengthScale = inf.length_scale ?? 1.0;
@@ -902,20 +878,36 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     const lengthScale = baseLengthScale / effectiveRate;
 
     const feeds = {
-      input: new ort.Tensor("int64", inputIds, [1, ids.length]),
-      input_lengths: new ort.Tensor("int64", inputLengths, [1]),
+      input: new ort.Tensor("int64", BigInt64Array.from(ids.map(n => BigInt(n))), [1, ids.length]),
+      input_lengths: new ort.Tensor("int64", BigInt64Array.from([BigInt(ids.length)]), [1]),
       scales: new ort.Tensor("float32", Float32Array.from([noiseScale, lengthScale, noiseW]), [3])
     };
-
     if (session.inputNames && session.inputNames.includes("sid")) {
       feeds.sid = new ort.Tensor("int64", BigInt64Array.from([0n]), [1]);
     }
-
     const results = await session.run(feeds);
-    const outName = session.outputNames[0];
-    const audioTensor = results[outName];
-    const sampleRate = (modelCfg.audio && modelCfg.audio.sample_rate) || 22050;
-    const transformed = await transformVoiceSamples(audioTensor.data, sampleRate, meta);
+    const out = results[session.outputNames[0]];
+    return Float32Array.from(out.data);
+  }
+
+  async function synthesizePiperBlob(text) {
+    const meta = findModelMeta(cfg.piperVoice);
+    const key = ["piper2", cfg.lang, meta.id, cfg.rate, text].join("|");
+    if (audioCache.has(key)) return audioCache.get(key);
+
+    const entry = await loadPiperModel(meta);
+    const lines = await textToIdLines(text, entry.modelCfg);
+    const sampleRate = (entry.modelCfg.audio && entry.modelCfg.audio.sample_rate) || 22050;
+
+    const pieces = [];
+    for (const ids of lines) pieces.push(await runVits(entry, ids, meta));
+    const gap = Math.round(sampleRate * 0.12);
+    const total = pieces.reduce((n, a) => n + a.length, 0) + gap * Math.max(0, pieces.length - 1);
+    const joined = new Float32Array(total);
+    let o = 0;
+    pieces.forEach((a, i) => { joined.set(a, o); o += a.length + (i < pieces.length - 1 ? gap : 0); });
+
+    const transformed = await transformVoiceSamples(joined, sampleRate, meta);
     const blob = float32ToWavBlob(transformed.samples, transformed.sampleRate);
     audioCache.set(key, blob);
     return blob;
@@ -975,6 +967,9 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     return b;
   }
 
+  const googleUrl = t => "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" +
+    encodeURIComponent(cfg.lang) + "&q=" + encodeURIComponent(t);
+
   async function mergeWav(blobs) {
     const bufs = await Promise.all(blobs.map(b => b.arrayBuffer()));
     const pcm = [];
@@ -1028,6 +1023,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     if (!text) return say("Önce bir metin girin.", "err");
     if (cfg.engine === "openai" && !cfg.apiKey) return say("OpenAI için API anahtarı gerekli.", "err");
     halt();
+    hideErr(); curStep = "";
     const my = token;
     const parts = chunk(text, maxLen(cfg.engine));
     setBusy(true);
@@ -1061,6 +1057,9 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
           if (cfg.engine === "local") {
             say(`Cihaz sesiyle okunuyor… (${i + 1}/${parts.length})`);
             await playLocal(parts[i]);
+          } else if (cfg.engine === "google") {
+            say(`Google sesiyle okunuyor… (${i + 1}/${parts.length})`);
+            await playUrl(googleUrl(parts[i]), cfg.rate, "Google sesi alınamadı. İnternetinizi kontrol edin veya başka bir motor seçin.");
           } else {
             say(`OpenAI sesi hazırlanıyor… (${i + 1}/${parts.length})`);
             const b = await openaiBlob(parts[i]);
@@ -1082,6 +1081,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
       if (my === token) {
         setLive("");
         say("Hata: " + e.message, "err");
+        showErr(e);
         setBusy(false);
       }
     }
@@ -1111,6 +1111,7 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
       say((piper ? "WAV" : "MP3") + " indirildi.", "ok");
     } catch (e) {
       say("İndirme hatası: " + e.message, "err");
+      showErr(e);
     }
     $("download").disabled = false;
   }
@@ -1135,11 +1136,15 @@ label>input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac)}
     }
   };
   $("download").onclick = download;
+  $("errCopy").onclick = async () => {
+    try { await navigator.clipboard.writeText($("errText").textContent); say("Hata ayrıntısı kopyalandı.", "ok"); }
+    catch (_) { say("Kopyalanamadı; metni seçip elle kopyalayın.", "err"); }
+  };
   $("clearCache").onclick = async () => {
     try {
       loadedModels.clear();
       audioCache.clear();
-      if ("caches" in window) await caches.delete("piper-neural-models-v1");
+      if ("caches" in window) await caches.delete("piper-neural-models-v1"); await caches.delete("piper-neural-models-v2");
       say("Model önbelleği temizlendi. Tekrar Oku'ya basınca temiz indirilecek.", "ok");
     } catch (e) {
       say("Önbellek temizlenemedi: " + e.message, "err");
