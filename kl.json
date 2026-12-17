@@ -1,12 +1,22 @@
 {
   "name": "kanal-listesi",
-  "updatedAt": "2026-12-14T16:47:27.363Z",
-  "count": 11,
+  "updatedAt": "2026-12-17T05:14:04.657Z",
+  "count": 12,
   "channels": [
+    {
+      "id": "c_mxr3sj4y1qz2cw",
+      "name": "BEIN SPORT 1 (Lordy)",
+      "url": "https://andro.lordy253.click/checklist/batutest.m3u8"
+    },
     {
       "id": "c_mx1t4h75e5ai0f",
       "name": "BEIN SPORT 1 (Ladyboy)",
       "url": "https://ladyboy.yedektv.cfd/beyin1/index.m3u8"
+    },
+    {
+      "id": "c_mx1t4h75n1zagj",
+      "name": "BEIN SPORTS 1 (Batutest)",
+      "url": "https://andro.evrenesoglu101.click/checklist/batutest.m3u8"
     },
     {
       "id": "c_mx1t4h75o9ayph",
@@ -29,11 +39,6 @@
       "id": "c_mx1t4h75bwogbq",
       "name": "BEIN SPORTS 1 (StreamGo)",
       "url": "https://cdn.codenet.work/streamgo/stremgo123/4864.m3u8"
-    },
-    {
-      "id": "c_mx1t4h75n1zagj",
-      "name": "BEIN SPORTS 1 (Batutest)",
-      "url": "https://andro.evrenesoglu101.click/checklist/batutest.m3u8"
     },
     {
       "id": "c_mx1t4h7603xv6z",
