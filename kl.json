@@ -1,7 +1,7 @@
 {
   "name": "kanal-listesi",
-  "updatedAt": "2026-12-19T14:48:35.036Z",
-  "count": 13,
+  "updatedAt": "2026-12-19T15:18:02.263Z",
+  "count": 16,
   "channels": [
     {
       "id": "c_mx1t4h7603xv6z",
@@ -12,6 +12,21 @@
       "id": "c_mxufhdb8tlczlu",
       "name": "BEIN SPORT 1 (Proxy)",
       "url": "https://proxy.codenet.lol/live/A9A74EDC2AC55530B4D98B43C56B7908/1.m3u8"
+    },
+    {
+      "id": "c_mxuk27rcq525tc",
+      "name": "BEIN SPORT 1 (J1)",
+      "url": "https://jsistem60r.online/beinsporhd/main.m3u8?_t=1797692381185"
+    },
+    {
+      "id": "c_mxuk3b5ku121kl",
+      "name": "BEIN SPORT 1 (J2)",
+      "url": "https://jsistem60r.online/beinsporhd/main.m3u8?_t=1797692627381"
+    },
+    {
+      "id": "c_mxuk5hgeu9eu4a",
+      "name": "BEIN SPORT 1 (J3)",
+      "url": "https://jsistem60r.online/beinsporhd/main.m3u8?_t=1797692397172"
     },
     {
       "id": "c_mxr3sj4y1qz2cw",
