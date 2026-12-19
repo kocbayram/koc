@@ -1,17 +1,18 @@
 {
   "name": "kanal-listesi",
-  "updatedAt": "2026-12-17T05:14:04.657Z",
-  "count": 12,
+  "updatedAt": "2026-12-19T14:40:18.365Z",
+  "count": 13,
   "channels": [
     {
-      "id": "c_mxr3sj4y1qz2cw",
-      "name": "BEIN SPORT 1 (Lordy)",
-      "url": "https://andro.lordy253.click/checklist/batutest.m3u8"
+      "id": "c_mxufhdb8tlczlu",
+      "name": "BEIN SPORT 1 (Proxy)",
+      "url": "https://proxy.codenet.lol/live/A9A74EDC2AC55530B4D98B43C56B7908/1.m3u8"
     },
     {
-      "id": "c_mx1t4h75e5ai0f",
-      "name": "BEIN SPORT 1 (Ladyboy)",
-      "url": "https://ladyboy.yedektv.cfd/beyin1/index.m3u8"
+      "id": "c_mx1t4h758ln3jr",
+      "name": "BeIN Sports HD 1",
+      "url": "http://hdlocal.de:8080/live/maveniptv.tv/e8yvmG8um2yhhgsjhgdd22/10042.ts",
+      "group": "SPOR KANALI"
     },
     {
       "id": "c_mx1t4h75n1zagj",
@@ -25,10 +26,14 @@
       "group": "SPOR KANALI"
     },
     {
-      "id": "c_mx1t4h758ln3jr",
-      "name": "BeIN Sports HD 1",
-      "url": "http://hdlocal.de:8080/live/maveniptv.tv/e8yvmG8um2yhhgsjhgdd22/10042.ts",
-      "group": "SPOR KANALI"
+      "id": "c_mxr3sj4y1qz2cw",
+      "name": "BEIN SPORT 1 (Lordy)",
+      "url": "https://andro.lordy253.click/checklist/batutest.m3u8"
+    },
+    {
+      "id": "c_mx1t4h75e5ai0f",
+      "name": "BEIN SPORT 1 (Ladyboy)",
+      "url": "https://ladyboy.yedektv.cfd/beyin1/index.m3u8"
     },
     {
       "id": "c_mx1t4h75dnaqhc",
