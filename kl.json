@@ -1,42 +1,27 @@
 {
   "name": "kanal-listesi",
-  "updatedAt": "2026-12-19T15:18:02.263Z",
-  "count": 16,
+  "updatedAt": "2026-12-21T16:39:05.420Z",
+  "count": 11,
   "channels": [
     {
       "id": "c_mx1t4h7603xv6z",
       "name": "BEIN SPORTS 1 (Atom Spor)",
-      "url": "https://ds.s4r1tss2e06500.help//beyins1/tracks-v1a1/mono.m3u8"
+      "url": "https://ds.sms23tsg2e06105.help//beyins1/tracks-v1a1/mono.m3u8"
     },
     {
       "id": "c_mxufhdb8tlczlu",
-      "name": "BEIN SPORT 1 (Proxy)",
+      "name": "BEIN SPORT 1 (Selçuk)",
+      "url": "https://jsistem63r.online/beinsporhd/main.m3u8?_t=1797853995853"
+    },
+    {
+      "id": "c_mxxgiqnlymvi78",
+      "name": "BEIN SPORT 1 (Kral)",
+      "url": "https://andro.lordy299.click/checklist/androstreamlivekral.m3u8"
+    },
+    {
+      "id": "c_mxxi1ueuzu4fjs",
+      "name": "BEIN SPORTS 1 (Proxy)",
       "url": "https://proxy.codenet.lol/live/A9A74EDC2AC55530B4D98B43C56B7908/1.m3u8"
-    },
-    {
-      "id": "c_mxuk27rcq525tc",
-      "name": "BEIN SPORT 1 (J1)",
-      "url": "https://jsistem60r.online/beinsporhd/main.m3u8?_t=1797692381185"
-    },
-    {
-      "id": "c_mxuk3b5ku121kl",
-      "name": "BEIN SPORT 1 (J2)",
-      "url": "https://jsistem60r.online/beinsporhd/main.m3u8?_t=1797692627381"
-    },
-    {
-      "id": "c_mxuk5hgeu9eu4a",
-      "name": "BEIN SPORT 1 (J3)",
-      "url": "https://jsistem60r.online/beinsporhd/main.m3u8?_t=1797692397172"
-    },
-    {
-      "id": "c_mxr3sj4y1qz2cw",
-      "name": "BEIN SPORT 1 (Lordy)",
-      "url": "https://andro.lordy253.click/checklist/batutest.m3u8"
-    },
-    {
-      "id": "c_mx1t4h75e5ai0f",
-      "name": "BEIN SPORT 1 (Ladyboy)",
-      "url": "https://ladyboy.yedektv.cfd/beyin1/index.m3u8"
     },
     {
       "id": "c_mx1t4h75n1zagj",
@@ -54,16 +39,6 @@
       "name": "BeIN Sports HD 1",
       "url": "http://hdlocal.de:8080/live/maveniptv.tv/e8yvmG8um2yhhgsjhgdd22/10042.ts",
       "group": "SPOR KANALI"
-    },
-    {
-      "id": "c_mx1t4h75dnaqhc",
-      "name": "BEIN SPORTS 1 (Mono)",
-      "url": "https://ladyboy.yedektv.cfd/beyin1/tracks-v1a1/mono.m3u8"
-    },
-    {
-      "id": "c_mx1t4h75bwogbq",
-      "name": "BEIN SPORTS 1 (StreamGo)",
-      "url": "https://cdn.codenet.work/streamgo/stremgo123/4864.m3u8"
     },
     {
       "id": "c_mx1t4h763d5eyd",
