@@ -1,7 +1,7 @@
 {
   "name": "kanal-listesi",
-  "updatedAt": "2026-12-21T17:00:11.593Z",
-  "count": 12,
+  "updatedAt": "2026-12-21T17:41:23.827Z",
+  "count": 13,
   "channels": [
     {
       "id": "c_mx1t4h7603xv6z",
@@ -27,6 +27,11 @@
       "id": "c_mxxiswxcwwndtk",
       "name": "BEIN SPORTS 1 (MT)",
       "url": "https://andro.lordy299.click/checklist/mahsuntok.m3u8"
+    },
+    {
+      "id": "c_mxxk9yduw4k7fr",
+      "name": "BEIN SPORTS 1 (JTV)",
+      "url": "https://jsistem63r.online/beinsporhd/main.m3u8?_t=1797874598157"
     },
     {
       "id": "c_mx1t4h75n1zagj",
